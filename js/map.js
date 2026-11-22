@@ -53,7 +53,8 @@
     walkLayers.forEach(function (x) { x.layer.setStyle(walkStyle(x.w, now)); x.layer.setTooltipContent(walkText(x.w, now)); });
     var c = document.getElementById("clock");
     if (c) c.textContent = t("It is " + DAYS[now.day] + " " + now.time + ". Colours update live.", "Het is " + DAYS[now.day] + " " + now.time + ". De kleuren worden live bijgewerkt.");
-    if (sel.length === 2) describeRoute(lastRoute);
+    if (sel.length === 2 && lastRoute && lastRoute.walkways.some(function (w) { return !status(w, now).open; })) route();
+    else if (sel.length === 2) describeRoute(lastRoute);
   }
 
   // walkways: drawn on top of the buildings, coloured like them
@@ -83,6 +84,7 @@
       layer.bindTooltip(walkText(w, now), { sticky: true });
       walkLayers.push({ w: w, layer: layer });
     });
+    if (sel.length === 2) route(); // a route picked before the walkways loaded can use them now
   }
 
   function addPlace(p, rings) {
@@ -177,7 +179,7 @@
       ? t(shown(sel[0]) + " selected. Now tap where you want to go.", shown(sel[0]) + " gekozen. Tik nu op waar je heen wilt.")
       : t("Tap a building to start, then tap where you want to go.", "Tik op een gebouw om te beginnen, en daarna op waar je heen wilt."));
   }
-  function clearRoute() { if (routeLine) { map.removeLayer(routeLine); routeLine = null; } lastRoute = null; }
+  function clearRoute() { (routeLine || []).forEach(function (l) { map.removeLayer(l); }); routeLine = null; lastRoute = null; }
 
   function haversine(a, b) {
     var R = 6371000, toR = Math.PI / 180, dLat = (b[0] - a[0]) * toR, dLon = (b[1] - a[1]) * toR;
@@ -186,27 +188,76 @@
   }
 
   var lastRoute = null;
-  function route() {
-    clearRoute();
-    var a = centers[sel[0]], b = centers[sel[1]], id = ++routeReq;
-    routeBox.replaceChildren(t("Finding a route…", "Route zoeken…"));
+  // plan a route over the buildings: open walkways (indoors, clearly preferred) and outdoor walks between buildings
+  function plan(now) {
+    var nodes = Object.keys(centers), edges = {};
+    walkLayers.forEach(function (x) {
+      var A = x.w.parts[0].name, B = x.w.parts[1].name;
+      if (!centers[A] || !centers[B] || !status(x.w, now).open) return;
+      var ml = middleLine(x.w.line), e0 = ml[0], e1 = ml[ml.length - 1];
+      if (haversine(centers[A], e0) > haversine(centers[A], e1)) { var tmp = e0; e0 = e1; e1 = tmp; }
+      var pts = [centers[A], e0, e1, centers[B]];
+      var m = haversine(pts[0], pts[1]) + haversine(pts[1], pts[2]) + haversine(pts[2], pts[3]);
+      (edges[A] = edges[A] || []).push({ to: B, cost: m * 0.6, meters: m, indoor: true, pts: pts, w: x.w });
+      (edges[B] = edges[B] || []).push({ to: A, cost: m * 0.6, meters: m, indoor: true, pts: pts.slice().reverse(), w: x.w });
+    });
+    var dist = {}, prev = {}, done = {};
+    nodes.forEach(function (n) { dist[n] = Infinity; });
+    dist[sel[0]] = 0;
+    while (true) {
+      var u = null;
+      nodes.forEach(function (n) { if (!done[n] && dist[n] < Infinity && (u === null || dist[n] < dist[u])) u = n; });
+      if (u === null || u === sel[1]) break;
+      done[u] = true;
+      var out = (edges[u] || []).slice();
+      nodes.forEach(function (n) { if (n !== u) out.push({ to: n, cost: haversine(centers[u], centers[n]) * 1.3, indoor: false, pts: [centers[u], centers[n]] }); });
+      out.forEach(function (e) { if (dist[u] + e.cost < dist[e.to]) { dist[e.to] = dist[u] + e.cost; prev[e.to] = { from: u, e: e }; } });
+    }
+    var legs = [], n = sel[1];
+    while (prev[n]) { legs.unshift(prev[n].e); n = prev[n].from; }
+    return legs;
+  }
+
+  function osrm(a, b) {
     var url = "https://routing.openstreetmap.de/routed-foot/route/v1/foot/" + a[1] + "," + a[0] + ";" + b[1] + "," + b[0] + "?overview=full&geometries=geojson";
-    fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (data) {
-        if (id !== routeReq) return;
         var r = data.routes && data.routes[0];
         if (!r) throw new Error("no route");
-        draw(r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }), r.distance, false);
+        return { pts: r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }), meters: r.distance, rough: false };
       })
-      .catch(function () {
-        if (id !== routeReq) return;
-        draw([a, b], haversine(a, b) * 1.3, true); // rough guess when the routing service is down
-      });
+      .catch(function () { return { pts: [a, b], meters: haversine(a, b) * 1.3, rough: true }; }); // rough guess when the routing service is down
   }
-  function draw(points, meters, rough) {
-    routeLine = L.polyline(points, { color: "#2f5bd3", weight: 6, opacity: 0.9, dashArray: rough ? "4 10" : "10 8", className: "route" }).addTo(map);
-    map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
-    lastRoute = { meters: meters, rough: rough };
+
+  function route() {
+    clearRoute();
+    var id = ++routeReq, now = amsterdamNow();
+    routeBox.replaceChildren(t("Finding a route…", "Route zoeken…"));
+    var legs = plan(now);
+    if (!legs.length) legs = [{ indoor: false, pts: [centers[sel[0]], centers[sel[1]]] }];
+    Promise.all(legs.map(function (l) {
+      return l.indoor ? Promise.resolve({ pts: l.pts, meters: l.meters * 1.1, rough: false, indoor: true, w: l.w })
+                      : osrm(l.pts[0], l.pts[1]);
+    })).then(function (parts) {
+      if (id !== routeReq) return;
+      draw(parts);
+    });
+  }
+  function draw(parts) {
+    var all = [];
+    routeLine = parts.map(function (p) {
+      p.pts.forEach(function (x) { all.push(x); });
+      return L.polyline(p.pts, { color: "#2f5bd3", weight: 6, opacity: 0.9, dashArray: p.indoor ? null : p.rough ? "4 10" : "10 8", className: "route" }).addTo(map);
+    });
+    var lats = all.map(function (x) { return x[0]; }), lons = all.map(function (x) { return x[1]; });
+    map.fitBounds([[Math.min.apply(null, lats), Math.min.apply(null, lons)], [Math.max.apply(null, lats), Math.max.apply(null, lons)]], { padding: [40, 40] });
+    var via = parts.filter(function (p) { return p.indoor; });
+    lastRoute = {
+      meters: parts.reduce(function (sum, p) { return sum + p.meters; }, 0),
+      rough: parts.some(function (p) { return p.rough; }),
+      walkways: via.map(function (p) { return p.w; }),
+      indoorOnly: via.length === parts.length
+    };
     describeRoute(lastRoute);
   }
   function describeRoute(r) {
@@ -219,6 +270,13 @@
     var sp = el("span"); sp.className = statusClass(st);
     if (st.open) sp.append(el("b", st.text)); else sp.append(st.text);
     routeBox.append(sp);
+    if (r.walkways && r.walkways.length) {
+      var chain = [sel[0]];
+      r.walkways.forEach(function (w) { var a = w.parts[0].name, b = w.parts[1].name; chain.push(chain[chain.length - 1] === a ? b : a); });
+      var names = chain.map(shown).join(" → ");
+      routeBox.append(el("br"), r.indoorOnly ? t("🏢 Indoors the whole way, through the walkways: ", "🏢 Helemaal binnendoor, via de loopbruggen: ") + names
+                                            : t("🏢 Partly indoors, through the walkways: ", "🏢 Deels binnendoor, via de loopbruggen: ") + r.walkways.map(nameOf).join(", "));
+    }
     if (st.open && st.until - (now.minutes + mins) < 15)
       routeBox.append(el("br"), t("⚠️ You'd arrive just before it closes.", "⚠️ Je komt pas aan vlak voordat het sluit."));
     if (!st.open && !st.unknown)
