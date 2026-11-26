@@ -145,7 +145,7 @@ function render() {
   } else {
     box.append(el("p", "Er is nu geen studiegebouw open. Ze gaan weer open:"));
     study.forEach(function (b) {
-      var li = el("li"); li.append(el("b", nameOf(b)), el("span", status(b, now).text.replace(/^❌ Gesloten, /, "")));
+      var li = el("li"); li.append(el("b", nameOf(b)), " ", el("span", status(b, now).text.replace(/^❌ Gesloten, /, "")));
       ul.append(li);
     });
     box.append(ul);

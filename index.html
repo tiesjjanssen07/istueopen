@@ -8,6 +8,9 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Is the TU/e open?">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebSite", "name": "Is the TU/e open?", "alternateName": ["istueopen", "istueopen.nl"], "url": "https://istueopen.nl/"}
+</script>
 <meta property="og:title" content="Is the TU/e open?">
 <meta property="og:description" content="Which TU/e buildings are open right now? Live opening hours, a campus map with walking routes, and where to eat.">
 <meta property="og:url" content="https://istueopen.nl/">
@@ -145,7 +148,7 @@ function render() {
   } else {
     box.append(el("p", "No study buildings are open right now. Next openings:"));
     study.forEach(function (b) {
-      var li = el("li"); li.append(el("b", nameOf(b)), el("span", status(b, now).text.replace(/^❌ Closed, /, "")));
+      var li = el("li"); li.append(el("b", nameOf(b)), " ", el("span", status(b, now).text.replace(/^❌ Closed, /, "")));
       ul.append(li);
     });
     box.append(ul);
