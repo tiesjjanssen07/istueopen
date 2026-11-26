@@ -39,16 +39,6 @@ sw.js                                offline support
 admin.html                           private page for reading reports
 ```
 
-## Running it locally
-
-```
-git clone https://github.com/tiesjjanssen07/istueopen.git
-cd istueopen
-python3 -m http.server
-```
-
-Then open http://localhost:8000.
-
 ## Built with
 
 - [Leaflet](https://leafletjs.com) and [OpenStreetMap](https://www.openstreetmap.org/copyright) for the map
