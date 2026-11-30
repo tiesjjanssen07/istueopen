@@ -1,7 +1,7 @@
 // opening hours, from https://www.tue.nl/en/our-university/tue-campus/buildings/opening-hours-buildings
 
 // date I last checked the hours (YYYY-MM-DD)
-window.HOURS_CHECKED = "2026-11-23";
+window.HOURS_CHECKED = "2026-11-30";
 
 // weekdays = mon-fri, weekend = sat+sun, null = closed
 // saturday/sunday can be set separately if they differ
@@ -94,4 +94,21 @@ window.CAMPUS = { lat: 51.4478, lon: 5.4900 };
 window.SPECIAL_DAYS = {
   // "2027-01-23": { label: "Exam period", labelNl: "Tentamenperiode", buildings: { "Flux": "10:00-21:00", "Neuron": "10:00-21:00" } },
   // "2026-12-25": { label: "Christmas closure", labelNl: "Kerstsluiting", all: null },
+
+  // christmas 2026, from https://ssceindhoven.tue.nl/contact/openingstijden and https://www.tue.nl/en/our-university/library
+  // only the library and sports centre have published hours, the rest is "?" during the break
+  "2026-12-21": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00" } },
+  "2026-12-22": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00" } },
+  "2026-12-23": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00" } },
+  "2026-12-24": { label: "Christmas Eve", labelNl: "Kerstavond", all: "?", buildings: { "Library": "08:00-16:00", "Student Sports Centre": null } },
+  "2026-12-25": { label: "Christmas break", labelNl: "Kerstvakantie", all: "?", buildings: { "Library": null, "Student Sports Centre": null } },
+  "2026-12-26": { label: "Christmas break", labelNl: "Kerstvakantie", all: "?", buildings: { "Library": null, "Student Sports Centre": null } },
+  "2026-12-27": { label: "Christmas break", labelNl: "Kerstvakantie", all: "?", buildings: { "Library": null, "Student Sports Centre": null } },
+  "2026-12-28": { label: "Christmas break", labelNl: "Kerstvakantie", all: "?", buildings: { "Library": null, "Student Sports Centre": null } },
+  "2026-12-29": { label: "Christmas break", labelNl: "Kerstvakantie", all: "?", buildings: { "Library": null, "Student Sports Centre": null } },
+  "2026-12-30": { label: "Christmas break", labelNl: "Kerstvakantie", all: "?", buildings: { "Library": null, "Student Sports Centre": null } },
+  "2026-12-31": { label: "Christmas break", labelNl: "Kerstvakantie", all: "?", buildings: { "Library": null, "Student Sports Centre": null } },
+  "2027-01-01": { label: "Christmas break", labelNl: "Kerstvakantie", all: "?", buildings: { "Library": null, "Student Sports Centre": null } },
+  "2027-01-02": { label: "Christmas break", labelNl: "Kerstvakantie", all: "?", buildings: { "Library": null, "Student Sports Centre": null } },
+  "2027-01-03": { label: "Christmas break", labelNl: "Kerstvakantie", buildings: { "Student Sports Centre": null } },
 };
