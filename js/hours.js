@@ -1,7 +1,7 @@
 // opening hours, from https://www.tue.nl/en/our-university/tue-campus/buildings/opening-hours-buildings
 
 // date I last checked the hours (YYYY-MM-DD)
-window.HOURS_CHECKED = "2026-12-07";
+window.HOURS_CHECKED = "2026-12-14";
 
 // weekdays = mon-fri, weekend = sat+sun, null = closed
 // saturday/sunday can be set separately if they differ
@@ -99,10 +99,11 @@ window.SPECIAL_DAYS = {
   // https://ssceindhoven.tue.nl/en/contact/opening-hours/ and https://www.tue.nl/en/our-university/library
   // all buildings close 24 dec at 18:00 until 4 jan, except neuron (winter university) and metaforum on 2-3 jan
   // hubble and the sports café aren't tue buildings, their hours aren't known
+  "2026-12-18": { label: "SSC event", labelNl: "SSC-evenement", buildings: { "Student Sports Centre": "07:30-20:00" } },
   "2026-12-21": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00" } },
   "2026-12-22": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00" } },
   "2026-12-23": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00" } },
-  "2026-12-24": { label: "Christmas Eve", labelNl: "Kerstavond", closeAt: "18:00", buildings: { "Library": "08:00-16:00", "Student Sports Centre": null, "Hubble Community Café": "?" } },
+  "2026-12-24": { label: "Christmas Eve", labelNl: "Kerstavond", closeAt: "18:00", buildings: { "Library": "08:00-18:00", "Student Sports Centre": null, "Hubble Community Café": "?" } },
   "2026-12-25": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Hubble Community Café": "?", "Student Sports Café": "?" } },
   "2026-12-26": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Hubble Community Café": "?", "Student Sports Café": "?" } },
   "2026-12-27": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-20:00", "Neuron canteen": "?", "Hubble Community Café": "?", "Student Sports Café": "?" } },
