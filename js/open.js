@@ -283,8 +283,11 @@ function renderPins(boxId, items, now) {
     btn.setAttribute("aria-haspopup", "dialog");
     var p = el("span", s.open ? (s.soon ? t("Closes soon", "Sluit bijna") : t("Open", "Open")) : s.unknown ? t("Unknown", "Onbekend") : t("Closed", "Gesloten"));
     p.className = "pill " + statusClass(s);
-    var nm = el("span", nameOf(b)); nm.className = "name";
-    var left = el("span", s.open ? t("until ", "tot ") + fmt(s.until) + " · " + timeLeft(s, now) : shortStatus(s)); left.className = "left";
+    // long names may break after "&" or "/", not halfway through a word
+    var nm = el("span", nameOf(b).replace(/([&\/])/g, "$1\u200b")); nm.className = "name";
+    var left = el("span"); left.className = "left";
+    if (s.open) { left.append(el("span", t("until ", "tot ") + fmt(s.until)), " · ", el("span", timeLeft(s, now))); }
+    else left.textContent = shortStatus(s);
     btn.append(p, nm, left);
     btn.addEventListener("click", function () { openSheet(b); });
     tiles.append(btn);
