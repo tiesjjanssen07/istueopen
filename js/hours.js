@@ -1,7 +1,7 @@
 // opening hours, from https://www.tue.nl/en/our-university/tue-campus/buildings/opening-hours-buildings
 
 // date I last checked the hours (YYYY-MM-DD)
-window.HOURS_CHECKED = "2026-12-14";
+window.HOURS_CHECKED = "2026-12-21";
 
 // weekdays = mon-fri, weekend = sat+sun, null = closed
 // saturday/sunday can be set separately if they differ
@@ -57,7 +57,8 @@ window.FOOD = [
   { name: "Neuron canteen",      nameNl: "Kantine Neuron",   building: "Neuron",    weekdays: "10:00-14:00", weekend: null },
   { name: "Subway",                 building: "Auditorium", weekdays: "10:00-15:00", weekend: null, mapQuery: "Subway TU Eindhoven" },
   { name: "Hubble Community Café",  building: "",          weekdays: "10:30-02:00", weekend: "10:30-02:00", note: "Open every day, also in the evening", noteNl: "Elke dag open, ook 's avonds", mapQuery: "Hubble Community Cafe Eindhoven" },
-  { name: "Student Sports Café",    building: "Sports Centre", buildingNl: "Sportcentrum", weekdays: null, weekend: null, unknown: true, note: "Open 7 days a week; hours change weekly (see the SSC website)", noteNl: "7 dagen per week open; tijden wisselen per week (zie de SSC-website)", mapQuery: "Student Sports Centre Eindhoven" }
+  // from https://ssceindhoven.tue.nl/en/contact/opening-hours/
+  { name: "Student Sports Café",    building: "Sports Centre", buildingNl: "Sportcentrum", weekdays: "09:00-00:00", saturday: "09:00-21:00", sunday: "10:00-17:00", note: "Weekend hours can differ depending on the match schedule (see the SSC website)", noteNl: "Weekendtijden kunnen afwijken door het wedstrijdschema (zie de SSC-website)", mapQuery: "Student Sports Centre Eindhoven" }
 ];
 
 // days that show a "hours may be different" warning
@@ -98,20 +99,21 @@ window.SPECIAL_DAYS = {
   // christmas 2026, from https://www.tue.nl/en/our-university/tue-campus/buildings/opening-hours-buildings,
   // https://ssceindhoven.tue.nl/en/contact/opening-hours/ and https://www.tue.nl/en/our-university/library
   // all buildings close 24 dec at 18:00 until 4 jan, except neuron (winter university) and metaforum on 2-3 jan
-  // hubble and the sports café aren't tue buildings, their hours aren't known
+  // sports café: https://ssceindhoven.tue.nl/en/news-overview/16-12-2026-opening-hours-christmas-new-years
+  // hubble isn't a tue building, its hours aren't known
   "2026-12-18": { label: "SSC event", labelNl: "SSC-evenement", buildings: { "Student Sports Centre": "07:30-20:00" } },
-  "2026-12-21": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00" } },
-  "2026-12-22": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00" } },
-  "2026-12-23": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00" } },
-  "2026-12-24": { label: "Christmas Eve", labelNl: "Kerstavond", closeAt: "18:00", buildings: { "Library": "08:00-18:00", "Student Sports Centre": null, "Hubble Community Café": "?" } },
-  "2026-12-25": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Hubble Community Café": "?", "Student Sports Café": "?" } },
-  "2026-12-26": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Hubble Community Café": "?", "Student Sports Café": "?" } },
-  "2026-12-27": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-20:00", "Neuron canteen": "?", "Hubble Community Café": "?", "Student Sports Café": "?" } },
-  "2026-12-28": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-20:00", "Neuron canteen": "?", "Hubble Community Café": "?", "Student Sports Café": "?" } },
-  "2026-12-29": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-20:00", "Neuron canteen": "?", "Hubble Community Café": "?", "Student Sports Café": "?" } },
-  "2026-12-30": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-20:00", "Neuron canteen": "?", "Hubble Community Café": "?", "Student Sports Café": "?" } },
-  "2026-12-31": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-17:00", "Neuron canteen": "?", "Hubble Community Café": "?", "Student Sports Café": "?" } },
-  "2027-01-01": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Hubble Community Café": "?", "Student Sports Café": "?" } },
-  "2027-01-02": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "MetaForum": "10:00-21:00", "Hubble Community Café": "?", "Student Sports Café": "?" } },
-  "2027-01-03": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "MetaForum": "10:00-21:00", "Library": "10:00-21:00", "Hubble Community Café": "?", "Student Sports Café": "?" } },
+  "2026-12-21": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00", "Student Sports Café": "09:00-17:00" } },
+  "2026-12-22": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00", "Student Sports Café": null } },
+  "2026-12-23": { label: "Christmas period", labelNl: "Kerstperiode", buildings: { "Student Sports Centre": "09:00-17:00", "Student Sports Café": null } },
+  "2026-12-24": { label: "Christmas Eve", labelNl: "Kerstavond", closeAt: "18:00", buildings: { "Library": "08:00-18:00", "Student Sports Centre": null, "Student Sports Café": null, "Hubble Community Café": "?" } },
+  "2026-12-25": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Hubble Community Café": "?" } },
+  "2026-12-26": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Hubble Community Café": "?" } },
+  "2026-12-27": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-20:00", "Neuron canteen": "?", "Hubble Community Café": "?" } },
+  "2026-12-28": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-20:00", "Neuron canteen": "?", "Hubble Community Café": "?" } },
+  "2026-12-29": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-20:00", "Neuron canteen": "?", "Hubble Community Café": "?" } },
+  "2026-12-30": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-20:00", "Neuron canteen": "?", "Hubble Community Café": "?" } },
+  "2026-12-31": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Neuron": "12:00-17:00", "Neuron canteen": "?", "Hubble Community Café": "?" } },
+  "2027-01-01": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "Hubble Community Café": "?" } },
+  "2027-01-02": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "MetaForum": "10:00-21:00", "Hubble Community Café": "?" } },
+  "2027-01-03": { label: "Christmas break", labelNl: "Kerstvakantie", all: null, buildings: { "MetaForum": "10:00-21:00", "Library": "10:00-21:00", "Hubble Community Café": "?" } },
 };

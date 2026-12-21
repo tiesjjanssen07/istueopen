@@ -94,7 +94,7 @@ function render() {
   var answer = document.getElementById("answer"), summary = document.getElementById("summary");
   if (open.length === 0) {
     answer.textContent = "❌ NO, everything with known hours is closed.";
-    summary.textContent = "Check the list below for the next opening. The Student Sports Café is open 7 days a week (hours on its website).";
+    summary.textContent = "Check the list below for the next opening.";
   } else {
     answer.textContent = "✅ YES, " + open.length + (open.length === 1 ? " place is" : " places are") + " open.";
     summary.textContent = "Open now: " + open.map(function (f) {
