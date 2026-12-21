@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vooruit plannen – Is de TU/e open?</title>
+<meta name="description" content="Feestdagen, de kerstvakantie, tentamenperiodes en brugdagen op de TU/e: check de openingstijden van elke dag voordat je gaat.">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Is de TU/e open?">
+<meta property="og:title" content="Vooruit plannen – Is de TU/e open?">
+<meta property="og:description" content="Feestdagen, de kerstvakantie, tentamenperiodes en brugdagen op de TU/e: check de openingstijden van elke dag voordat je gaat.">
+<meta property="og:url" content="https://istueopen.nl/nl/meer">
+<meta property="og:image" content="https://istueopen.nl/img/preview-nl.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Is de TU/e open? Live openingstijden van alle gebouwen.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://istueopen.nl/nl/meer">
+<link rel="alternate" hreflang="en" href="https://istueopen.nl/more">
+<link rel="alternate" hreflang="nl" href="https://istueopen.nl/nl/meer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/site.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./" aria-label="istueopen, nu"><span class="mark" aria-hidden="true"></span>istueopen</a>
+  <nav class="links" aria-label="Menu"><a href="./">Nu</a><a href="eten">Eten</a><a href="kaart">Kaart</a><a href="meer" aria-current="page">Meer</a></nav>
+  <div class="tools"><a class="tool" href="../more" hreflang="en" lang="en" aria-label="English" title="English">EN</a></div>
+</header>
+<main>
+<h1 class="page-title">Vooruit plannen</h1>
+<p class="page-sub">Check elke dag voordat je gaat.</p>
+<div class="days" id="days" role="group" aria-label="Vooruit plannen"></div>
+<div class="card daycard" id="day" aria-live="polite"></div>
+
+<section id="coming-wrap">
+  <div class="head"><h2>Binnenkort</h2></div>
+  <ul class="card coming" id="coming" style="padding:0"></ul>
+  <p style="margin-top:14px"><button type="button" class="btn primary wide" id="ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M12 13v4M10 15h4"/></svg>Zet deze dagen in mijn agenda</button></p>
+  <p class="small">Downloadt een agendabestand dat je in Google Agenda, Apple Agenda of Outlook kunt openen. Het wordt op je eigen apparaat gemaakt.</p>
+</section>
+
+<section>
+  <div class="head"><h2>Meer</h2></div>
+  <ul class="card links-list" style="padding:0">
+    <li><a href="melden"><span>Fout melden<br><small>Verkeerde tijden of een fout op de kaart</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+    <li><a href="privacy"><span>Privacy</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+    <li><a href="../more" hreflang="en"><span>English<br><small>Engelse versie</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+    <li><a href="https://github.com/tiesjjanssen07/istueopen"><span>Broncode<br><small>Op GitHub</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+    <li><div class="rowbtn" style="cursor:default"><span>Thema</span></div><div style="padding:0 16px 16px"><div class="seg" id="theme-seg" role="group" aria-label="Thema"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Licht</button><button type="button" data-v="dark">Donker</button></div></div></li>
+    <li><div class="rowbtn" style="cursor:default"><span>Zet op je beginscherm<br><small>Browsermenu → ‘Zet op beginscherm’</small></span></div></li>
+  </ul>
+</section>
+</main>
+<footer>
+  <p><b>Onofficieel studentenproject, niet gemaakt door of verbonden aan de TU/e.</b> Tijden laatst gecontroleerd: <span id="checked"></span>, overgenomen van de <a href="https://www.tue.nl/en/our-university/tue-campus/buildings/opening-hours-buildings">officiële pagina met openingstijden van de TU/e</a>. Twijfel je? Vertrouw dan de officiële pagina.</p>
+  <p><a href="melden">Klopt een tijd niet? Laat het weten.</a> · <a href="privacy">Privacy</a> · Bezoeken worden anoniem geteld met GoatCounter, zonder cookies.</p>
+</footer>
+<nav class="tabs" aria-label="Menu"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Nu</a><a href="eten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/></svg>Eten</a><a href="kaart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Kaart</a><a href="meer" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Meer</a></nav>
+<script src="../js/hours.js"></script>
+<script src="../js/open.js"></script>
+<script src="../js/more.js"></script>
+<!-- goatcounter -->
+<script data-goatcounter="https://istueopen.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

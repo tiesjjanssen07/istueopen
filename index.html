@@ -24,140 +24,87 @@
 <link rel="alternate" hreflang="nl" href="https://istueopen.nl/nl/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/site.js"></script>
 </head>
 <body>
+<header class="top">
+  <a class="logo" href="./" aria-label="istueopen, home"><span class="mark" aria-hidden="true"></span>istueopen</a>
+  <nav class="links" aria-label="Menu"><a href="./" aria-current="page">Now</a><a href="food">Food</a><a href="map">Map</a><a href="more">More</a></nav>
+  <div class="tools"><a class="tool" href="nl/" hreflang="nl" lang="nl" aria-label="Nederlands" title="Nederlands">NL</a></div>
+</header>
+<main>
+<div class="home-top">
+  <section class="hero" aria-live="polite">
+    <div class="live" id="live"></div>
+    <h1 id="answer">Checking…</h1>
+    <p class="sub" id="summary"></p>
+    <div class="stats">
+      <div class="stat" id="s-build"><b>–</b><small>buildings</small></div>
+      <div class="stat" id="s-food"><b>–</b><small>food places</small></div>
+      <div class="stat" id="s-walk" hidden><b>–</b><small>walkways</small></div>
+    </div>
+  </section>
+  <div class="side">
+    <div class="notes">
+      <div id="banner" hidden></div>
+      <div id="exam" hidden></div>
+      <div id="weather" hidden></div>
+    </div>
+    <section id="pins" hidden>
+      <div class="head"><h2>Your buildings</h2></div>
+      <div class="tiles"></div>
+    </section>
+  </div>
+</div>
+<noscript><p><b>Turn on JavaScript to see which buildings are open right now.</b> You can also check the <a href="https://www.tue.nl/en/our-university/tue-campus/buildings/opening-hours-buildings">official opening hours</a>.</p></noscript>
 
-<nav>
-  <a href="./" aria-current="page">Is it open?</a> |
-  <a href="map">Map</a> |
-  <a href="food">Food</a> |
-  <a href="nl/" hreflang="nl" lang="nl" aria-label="Nederlands" title="Nederlands">NL</a>
-</nav>
-<hr>
+<section id="tonight" hidden>
+  <div class="head"><h2>Still open tonight</h2></div>
+  <ul class="list grid" id="tonight-list"></ul>
+</section>
+<section id="first" hidden>
+  <div class="head"><h2 id="first-title"></h2></div>
+  <ul class="tags" id="first-list"></ul>
+</section>
 
-<div id="banner" hidden></div>
+<section id="where-to-study">
+  <div class="head"><h2>Where can I study?</h2></div>
+  <p class="muted" style="margin-top:-6px">Pick how long you want to stay.</p>
+  <div class="seg" id="hours" role="group" aria-label="Pick how long you want to stay."></div>
+  <p id="study-count" class="group"></p>
+  <ul class="list grid" id="study"></ul>
+  <p class="short" id="study-short"></p>
+</section>
 
-<h1>Is the TU/e open right now?</h1>
-<h2 id="answer">Checking…</h2>
-<p id="summary"></p>
-<p id="clock"></p>
-<div class="jump" role="navigation" aria-label="On this page"></div>
-<p id="weather" hidden></p>
-<p id="exam" hidden></p>
-<hr>
-<div id="mine" hidden data-jump="Your buildings"></div>
+<section id="all">
+  <div class="head"><h2>All buildings</h2></div>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <label for="q" class="sr">Find a building</label><input id="q" type="search" placeholder="Find a building" autocomplete="off"></div>
+  <div class="chips" id="chips" role="group" aria-label="Filter"></div>
+  <div style="height:14px"></div>
+  <div class="scale grid" aria-hidden="true"><span>06</span><span>10</span><span>14</span><span>18</span><span>22</span><span>02</span></div>
+  <ul class="list grid" id="buildings"></ul>
+  <p class="empty" id="none" hidden>Nothing matches.</p>
+</section>
 
-<noscript>
-  <p><b>Turn on JavaScript to see which buildings are open right now.</b>
-  You can also check the <a href="https://www.tue.nl/en/our-university/tue-campus/buildings/opening-hours-buildings">official opening hours</a>.</p>
-</noscript>
+<section id="services-wrap">
+  <div class="head"><h2>Other services</h2></div>
+  <ul class="list grid" id="services"></ul>
+</section>
 
-<h2 id="where-to-study" data-jump="Study spots">Where can I study right now?</h2>
-<div id="study"></div>
-
-<h2 id="all" data-jump="All buildings">All buildings</h2>
-<table border="1" cellpadding="6" cellspacing="0">
-  <thead id="head"></thead>
-  <tbody id="buildings"></tbody>
-</table>
-
-<h2 id="other-services" data-jump="Services">Other services</h2>
-<table border="1" cellpadding="6" cellspacing="0">
-  <thead id="services-head"></thead>
-  <tbody id="services"></tbody>
-</table>
-<p><small>Library hours: <a href="https://www.tue.nl/library">tue.nl/library</a> · Sports Centre hours: <a href="https://ssceindhoven.tue.nl/en/">ssceindhoven.tue.nl</a></small></p>
-
-<h2 id="info" data-jump="Good to know">Good to know</h2>
-<ul>
-  <li>Tap ☆ next to a name to pin it to the top. With Share (in your list) you can send someone a link to that building.</li>
-  <li>Times are Dutch time (Europe/Amsterdam). The page updates itself every 30 seconds.</li>
-  <li>Orange (⚠️) means a building closes within 30 minutes.</li>
-  <li>On a phone, use the buttons at the top to jump to a section, and All / Open now / Study spots to filter the list.</li>
-  <li>Hours can differ during holidays, the Christmas break, the summer and exam periods.</li>
-  <li>Buildings with a reception are only accessible during opening hours. Some buildings need a campus card.</li>
-  <li>See every building on the <a href="map">campus map</a>, with walking routes.</li>
-  <li>Hungry? See <a href="food">where you can get food right now</a>.</li>
-  <li>Tip: add this site to your phone's home screen (browser menu → “Add to Home screen”) to open it like an app.</li>
-</ul>
-
-<hr>
+<details class="info" id="info"><summary>Good to know</summary><ul><li>Tap a name to see its hours for the next 7 days, its walkways and a route.</li><li>Tap ☆ to pin a building to the top. Pins are only saved on this device.</li><li>The bar under each building is today, from 06:00 to 02:00. The dark line is now.</li><li>Times are Dutch time (Europe/Amsterdam). The page updates itself every 30 seconds.</li><li>Orange means a building closes within 30 minutes.</li><li>Hours can differ during holidays, the Christmas break, the summer and exam periods. See <a href="more">Plan ahead</a>.</li><li>Buildings with a reception are only accessible during opening hours. Some buildings need a campus card.</li><li>Library hours: <a href="https://www.tue.nl/library">tue.nl/library</a> · Sports Centre hours: <a href="https://ssceindhoven.tue.nl/en/">ssceindhoven.tue.nl</a></li><li>Tip: add this site to your phone's home screen (browser menu → “Add to Home screen”) to open it like an app.</li></ul></details>
+</main>
 <footer>
-  <p><small>
-    <b>Unofficial student project, not made by or affiliated with TU/e.</b>
-    Hours last checked: <span id="checked"></span>, taken from the
-    <a href="https://www.tue.nl/en/our-university/tue-campus/buildings/opening-hours-buildings">official TU/e opening hours page</a>.
-    When in doubt, trust the official page.
-    <a href="report">Spotted wrong hours? Let me know.</a>
-    <a href="privacy">Privacy</a>.
-    This site counts visits anonymously with GoatCounter, without cookies.
-  </small></p>
+  <p><b>Unofficial student project, not made by or affiliated with TU/e.</b> Hours last checked: <span id="checked"></span>, taken from the <a href="https://www.tue.nl/en/our-university/tue-campus/buildings/opening-hours-buildings">official TU/e opening hours page</a>. When in doubt, trust the official page.</p>
+  <p><a href="report">Spotted wrong hours? Let me know.</a> · <a href="privacy">Privacy</a> · Visits are counted anonymously with GoatCounter, without cookies.</p>
 </footer>
-
+<nav class="tabs" aria-label="Menu"><a href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Now</a><a href="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/></svg>Food</a><a href="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</a><a href="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</a></nav>
 <script src="js/hours.js"></script>
 <script src="js/open.js"></script>
-<script>
-function render() {
-  var now = amsterdamNow();
-  renderBanner("banner", now);
-  renderTable("head", "buildings", window.BUILDINGS, now, false);
-  renderTable("services-head", "services", window.SERVICES, now, true);
-  renderWeather("weather", now);
-  renderExam("exam", now);
-  renderMine("mine", window.BUILDINGS.concat(window.SERVICES), now, "Your buildings");
-
-  var withHours = window.BUILDINGS.filter(function (b) { return b.weekdays || b.weekend; });
-  var open = withHours.filter(function (b) { return status(b, now).open; });
-  var answer = document.getElementById("answer"), summary = document.getElementById("summary");
-  if (open.length === 0) {
-    answer.textContent = "❌ NO, all buildings are closed.";
-    summary.textContent = "Check the list below to see when your building opens again.";
-  } else if (open.length >= withHours.length - 1) {
-    answer.textContent = "✅ YES, the campus is open!";
-    summary.textContent = open.length + " of " + withHours.length + " buildings are open.";
-  } else {
-    answer.textContent = "🟡 PARTLY, only some buildings are open.";
-    summary.textContent = "Open now: " + open.map(function (b) { return nameOf(b); }).join(", ") + ".";
-  }
-  var hol = holidayWarning(now);
-  if (hol) {
-    answer.textContent = "⚠️ NOT SURE, it's " + hol + ".";
-    summary.textContent = "Hours may be different today. The lists below show the normal hours.";
-  }
-  document.getElementById("clock").textContent = "It is " + DAYS[now.day] + " " + now.time + " in Eindhoven.";
-  addChecked(document.getElementById("clock"), now);
-
-  var box = document.getElementById("study");
-  box.replaceChildren();
-  var study = window.BUILDINGS.filter(function (b) { return b.study; });
-  var openStudy = study.filter(function (b) { return status(b, now).open; })
-    .sort(function (a, b) { return status(b, now).until - status(a, now).until; });
-  var ul = el("ul");
-  if (openStudy.length) {
-    openStudy.forEach(function (b) {
-      var li = el("li"), st = el("span", status(b, now).text.replace(/^✅ /, "")); st.className = statusClass(status(b, now));
-      li.append(el("b", nameOf(b)), " ", st);
-      var nx = nextText(b, study, now); if (nx) { var ns = el("span", nx.replace(/^ → /, "→ ")); ns.className = "next"; li.append(ns); }
-      ul.append(li);
-    });
-    box.append(ul);
-  } else {
-    box.append(el("p", "No study buildings are open right now. Next openings:"));
-    study.forEach(function (b) {
-      var li = el("li"); li.append(el("b", nameOf(b)), " ", el("span", status(b, now).text.replace(/^❌ Closed, /, "")));
-      ul.append(li);
-    });
-    box.append(ul);
-  }
-}
-
-document.getElementById("checked").textContent = checkedText();
-keepFresh(render);
-</script>
+<script src="js/home.js"></script>
 <!-- goatcounter -->
 <script data-goatcounter="https://istueopen.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

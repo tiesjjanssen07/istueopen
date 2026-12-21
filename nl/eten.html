@@ -21,98 +21,48 @@
 <link rel="alternate" hreflang="nl" href="https://istueopen.nl/nl/eten">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/site.js"></script>
 </head>
 <body>
-
-<nav>
-  <a href="./">Is het open?</a> |
-  <a href="kaart">Kaart</a> |
-  <a href="eten" aria-current="page">Eten</a> |
-  <a href="../food" hreflang="en" lang="en" aria-label="English" title="English">EN</a>
-</nav>
-<hr>
-
-<div id="banner" hidden></div>
-
-<h1>Kan ik nu eten halen op de campus?</h1>
-<h2 id="answer">Even kijken…</h2>
-<p id="summary"></p>
-<p id="clock"></p>
-<div class="jump" role="navigation" aria-label="Op deze pagina"></div>
-<hr>
-<div id="mine" hidden data-jump="Jouw plekken"></div>
-
-<noscript>
-  <p><b>Zet JavaScript aan om te zien wat er nu open is.</b>
-  Je kunt ook de <a href="https://www.tue.nl/universiteit/over-de-universiteit/faciliteiten/catering">officiële cateringpagina van de TU/e</a> bekijken.</p>
-</noscript>
-
-<h2 id="all" data-jump="Alle plekken">Alle plekken om te eten en drinken</h2>
-<table border="1" cellpadding="6" cellspacing="0">
-  <thead id="head"></thead>
-  <tbody id="food"></tbody>
-</table>
-
-<h2 id="info" data-jump="Goed om te weten">Goed om te weten</h2>
-<ul>
-  <li>Tik op ☆ naast een naam om die bovenaan vast te zetten.</li>
-  <li>Kantines zijn vooral doordeweeks rond lunchtijd open. 's Avonds en in het weekend is Hubble meestal je beste optie.</li>
-  <li>Tik op een naam om de plek op Google Maps te zien, of gebruik de <a href="kaart">kaart van de campus</a> voor looproutes.</li>
-  <li>De TU/e noemt geen weekendtijden voor de kantines, dus die staan hier in het weekend op gesloten.</li>
-  <li>In vakanties, in de zomer en in tentamenweken veranderen de tijden vaak (soms kun je dan ook avondeten krijgen).</li>
-  <li>Tip: zet deze site op het beginscherm van je telefoon (browsermenu → ‘Toevoegen aan beginscherm’ of ‘Zet op beginscherm’) om hem als app te openen.</li>
-</ul>
-
-<hr>
+<header class="top">
+  <a class="logo" href="./" aria-label="istueopen, nu"><span class="mark" aria-hidden="true"></span>istueopen</a>
+  <nav class="links" aria-label="Menu"><a href="./">Nu</a><a href="eten" aria-current="page">Eten</a><a href="kaart">Kaart</a><a href="meer">Meer</a></nav>
+  <div class="tools"><a class="tool" href="../food" hreflang="en" lang="en" aria-label="English" title="English">EN</a></div>
+</header>
+<main>
+<section class="hero" aria-live="polite">
+  <div class="live" id="live"></div>
+  <h1 id="answer">Even kijken…</h1>
+  <p class="sub" id="summary"></p>
+</section>
+<div class="notes"><div id="banner" hidden></div></div>
+<noscript><p><b>Zet JavaScript aan om te zien wat er nu open is.</b>
+  Je kunt ook de <a href="https://www.tue.nl/universiteit/over-de-universiteit/faciliteiten/catering">officiële cateringpagina van de TU/e</a> bekijken.</p></noscript>
+<section id="pins" hidden>
+  <div class="head"><h2>Jouw plekken</h2></div>
+  <div class="tiles"></div>
+</section>
+<div class="chips" id="chips" role="group" aria-label="Filter" style="margin-top:22px"></div>
+<h2 class="group open" id="g-open">Nu open</h2>
+<ul class="list grid" id="open"></ul>
+<h2 class="group" id="g-later" hidden>Later vandaag</h2>
+<ul class="list grid" id="later"></ul>
+<h2 class="group" id="g-closed" hidden>Vandaag dicht</h2>
+<ul class="list grid" id="closed"></ul>
+<p class="empty" id="none" hidden>Niets gevonden.</p>
+<details class="info" id="info"><summary>Goed om te weten</summary><ul><li>Tik op een naam voor de tijden van de komende 7 dagen.</li><li>Tik op ☆ om een plek bovenaan vast te zetten.</li><li>Kantines zijn vooral rond lunchtijd op werkdagen open. ’s Avonds en in het weekend kun je meestal het best naar Hubble.</li><li>De TU/e noemt geen weekendtijden voor de kantines, dus die staan in het weekend als gesloten.</li><li>In vakanties, de zomer en tentamenweken veranderen de tijden vaak (soms met extra avondeten).</li><li>Gebruik de <a href="kaart">kaart</a> voor looproutes.</li></ul></details>
+</main>
 <footer>
-  <p><small>
-    <b>Onofficieel studentenproject, niet gemaakt door of verbonden aan de TU/e.</b>
-    Tijden laatst gecontroleerd: <span id="checked"></span>, overgenomen van de
-    <a href="https://www.tue.nl/universiteit/over-de-universiteit/faciliteiten/catering">officiële cateringpagina van de TU/e</a>.
-    Twijfel je? Dan geldt de officiële pagina.
-    <a href="melden">Klopt een tijd niet? Laat het me weten.</a>
-    <a href="privacy">Privacy</a>.
-    Deze site telt bezoeken anoniem met GoatCounter, zonder cookies.
-  </small></p>
+  <p><b>Onofficieel studentenproject, niet gemaakt door of verbonden aan de TU/e.</b> Tijden laatst gecontroleerd: <span id="checked"></span>, overgenomen van de <a href="https://www.tue.nl/universiteit/over-de-universiteit/faciliteiten/catering">officiële pagina met eetgelegenheden van de TU/e</a>. Twijfel je? Vertrouw dan de officiële pagina.</p>
+  <p><a href="melden">Klopt een tijd niet? Laat het weten.</a> · <a href="privacy">Privacy</a> · Bezoeken worden anoniem geteld met GoatCounter, zonder cookies.</p>
 </footer>
-
+<nav class="tabs" aria-label="Menu"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Nu</a><a href="eten" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/></svg>Eten</a><a href="kaart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Kaart</a><a href="meer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Meer</a></nav>
 <script src="../js/hours.js"></script>
 <script src="../js/open.js"></script>
-<script>
-function render() {
-  var now = amsterdamNow();
-  renderBanner("banner", now);
-  renderTable("head", "food", window.FOOD, now, true);
-  renderMine("mine", window.FOOD, now, "Jouw plekken");
-
-  var known = window.FOOD.filter(function (f) { return !f.unknown; });
-  var open = known.filter(function (f) { return status(f, now).open; });
-  var answer = document.getElementById("answer"), summary = document.getElementById("summary");
-  if (open.length === 0) {
-    answer.textContent = "❌ NEE, alles met bekende tijden is dicht.";
-    summary.textContent = "In de lijst hieronder zie je wat als eerste weer opengaat.";
-  } else {
-    answer.textContent = "✅ JA, " + open.length + (open.length === 1 ? " plek is" : " plekken zijn") + " open.";
-    summary.textContent = "Nu open: " + open.map(function (f) {
-      return nameOf(f) + (f.building ? " (" + buildingOf(f) + ")" : "");
-    }).join(", ") + ".";
-  }
-  var hol = holidayWarning(now);
-  if (hol) {
-    answer.textContent = "⚠️ NIET ZEKER, het is " + hol + ".";
-    summary.textContent = "Vandaag kunnen de tijden anders zijn. In de lijst hieronder staan de normale tijden.";
-  }
-  document.getElementById("clock").textContent = "Het is " + DAYS[now.day] + " " + now.time + " in Eindhoven.";
-  addChecked(document.getElementById("clock"), now);
-}
-
-document.getElementById("checked").textContent = checkedText();
-keepFresh(render);
-</script>
+<script src="../js/food.js"></script>
 <!-- goatcounter -->
 <script data-goatcounter="https://istueopen.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

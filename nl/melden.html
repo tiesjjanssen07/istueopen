@@ -10,21 +10,18 @@
 <link rel="alternate" hreflang="nl" href="https://istueopen.nl/nl/melden">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/site.js"></script>
 </head>
 <body>
-
-<nav>
-  <a href="./">Is het open?</a> |
-  <a href="kaart">Kaart</a> |
-  <a href="eten">Eten</a> |
-  <a href="../report" hreflang="en" lang="en" aria-label="English" title="English">EN</a>
-</nav>
-<hr>
-
+<header class="top">
+  <a class="logo" href="./" aria-label="istueopen, nu"><span class="mark" aria-hidden="true"></span>istueopen</a>
+  <nav class="links" aria-label="Menu"><a href="./">Nu</a><a href="eten">Eten</a><a href="kaart">Kaart</a><a href="meer">Meer</a></nav>
+  <div class="tools"><a class="tool" href="../report" hreflang="en" lang="en" aria-label="English" title="English">EN</a></div>
+</header>
+<main class="prose">
 <h1>Klopt een tijd niet?</h1>
 <p>Bedankt voor je hulp! Laat weten welke plek niet klopt en wat de juiste tijden zijn, of wat er niet klopt op de kaart.
 Alleen ik zie deze meldingen; ze worden niet gepubliceerd.</p>
@@ -41,7 +38,8 @@ Alleen ik zie deze meldingen; ze worden niet gepubliceerd.</p>
 </form>
 
 <p><small>Zet er geen persoonlijke gegevens in. Onofficieel studentenproject, niet verbonden aan de TU/e. Bezoeken worden anoniem geteld, zonder cookies. <a href="privacy">Privacy</a></small></p>
-
+</main>
+<nav class="tabs" aria-label="Menu"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Nu</a><a href="eten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/></svg>Eten</a><a href="kaart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Kaart</a><a href="meer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Meer</a></nav>
 <script src="../js/hours.js"></script>
 <script>
 // dropdown is filled from js/hours.js

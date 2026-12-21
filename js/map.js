@@ -14,7 +14,7 @@
   var BBOX = "51.4425,5.4790,51.4545,5.5010"; // south,west,north,east around the campus
   var MAIN = [[51.4457, 5.4837], [51.4495, 5.4964]]; // the main part of the campus, for the first view
   var CACHE_KEY = "istueopen-osm-v1", WEEK = 7 * 24 * 3600 * 1000;
-  var COLORS = { open: "#1f7a3f", soon: "#e09a1b", closed: "#8a8a85", unknown: "#8a8a85" };
+  var COLORS = { open: "#16a34a", soon: "#f59e0b", closed: "#94a3b8", unknown: "#94a3b8" };
 
   var map = L.map(mapEl, { zoomControl: true, scrollWheelZoom: false }).setView([51.4482, 5.4900], 16);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -175,10 +175,18 @@
   }
   function shown(n) { var p = places.filter(function (x) { return x.name === n; })[0]; return p ? nameOf(p) : n; }
   function hint() {
-    routeBox.replaceChildren(sel.length === 1
-      ? t(shown(sel[0]) + " selected. Now tap where you want to go.", shown(sel[0]) + " gekozen. Tik nu op waar je heen wilt.")
+    var p = el("p", sel.length === 1
+      ? t(shown(sel[0]) + " selected. Now tap where you want to go, or pick it in the search.", shown(sel[0]) + " gekozen. Tik nu op waar je heen wilt, of kies het bij zoeken.")
       : t("Tap a building to start, then tap where you want to go.", "Tik op een gebouw om te beginnen, en daarna op waar je heen wilt."));
+    p.className = "rb-hint";
+    routeBox.replaceChildren(p);
+    if (sel.length === 1) {
+      var clear = el("button", t("Clear", "Wissen")); clear.type = "button"; clear.className = "btn"; clear.style.marginTop = "12px";
+      clear.addEventListener("click", clearAll);
+      routeBox.append(clear);
+    }
   }
+  function clearAll() { sel = []; clearRoute(); hint(); restyle(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
   function clearRoute() { (routeLine || []).forEach(function (l) { map.removeLayer(l); }); routeLine = null; lastRoute = null; }
 
   function haversine(a, b) {
@@ -265,33 +273,65 @@
     var now = amsterdamNow(), dest = places.filter(function (p) { return p.name === sel[1]; })[0];
     var meters = Math.round(r.meters / 10) * 10, mins = Math.max(1, Math.round(r.meters / 80)), st = status(dest, now);
     routeBox.replaceChildren();
-    var big = el("b", "🚶 " + mins + " min " + t("walk", "lopen")); big.className = "t";
-    routeBox.append(big, " (" + (r.rough ? t("roughly ", "ongeveer ") : t("about ", "ongeveer ")) + meters + " m)", el("br"), shown(sel[0]) + " → " + shown(sel[1]) + ": ");
-    var sp = el("span"); sp.className = statusClass(st);
-    if (st.open) sp.append(el("b", st.text)); else sp.append(st.text);
-    routeBox.append(sp);
+    var ends = el("div"); ends.className = "rb-ends";
+    var line = el("div"); line.className = "rb-line"; line.setAttribute("aria-hidden", "true"); line.append(el("i"), el("i"), el("i"));
+    var names = el("div"); names.className = "rb-names"; names.append(el("span", shown(sel[0])), el("span", shown(sel[1])));
+    var swap = el("button"); swap.type = "button"; swap.className = "x"; swap.append(icon("swap"));
+    swap.setAttribute("aria-label", t("Swap start and destination", "Begin en bestemming omdraaien")); swap.title = swap.getAttribute("aria-label");
+    swap.addEventListener("click", function () {
+      sel = [sel[1], sel[0]];
+      try { history.replaceState(null, "", location.pathname + "?from=" + encodeURIComponent(sel[0]) + "&to=" + encodeURIComponent(sel[1])); } catch (e) {}
+      route(); restyle();
+    });
+    ends.append(line, names, swap);
+    var big = el("div"); big.className = "rb-big";
+    big.append(el("b", mins + " min"), el("span", (r.rough ? t("roughly ", "ongeveer ") : t("about ", "ongeveer ")) + meters + " m " + t("walking", "lopen")));
+    big.lastChild.className = "muted";
+    routeBox.append(ends, big);
     if (r.walkways && r.walkways.length) {
       var chain = [sel[0]];
       r.walkways.forEach(function (w) { var a = w.parts[0].name, b = w.parts[1].name; chain.push(chain[chain.length - 1] === a ? b : a); });
-      var names = chain.map(shown).join(" → ");
-      routeBox.append(el("br"), r.indoorOnly ? t("🏢 Indoors the whole way, through the walkways: ", "🏢 Helemaal binnendoor, via de loopbruggen: ") + names
-                                            : t("🏢 Partly indoors, through the walkways: ", "🏢 Deels binnendoor, via de loopbruggen: ") + r.walkways.map(nameOf).join(", "));
+      var ind = el("div"); ind.className = "rb-indoor";
+      ind.append(icon("home"), r.indoorOnly ? t("Indoors the whole way: ", "Helemaal binnendoor: ") + chain.map(shown).join(" → ")
+                                            : t("Partly indoors, through ", "Deels binnendoor, via ") + r.walkways.map(nameOf).join(", "));
+      routeBox.append(ind);
     }
-    if (st.open && st.until - (now.minutes + mins) < 15)
-      routeBox.append(el("br"), t("⚠️ You'd arrive just before it closes.", "⚠️ Je komt pas aan vlak voordat het sluit."));
-    if (!st.open && !st.unknown)
-      routeBox.append(el("br"), t("⚠️ It's closed right now.", "⚠️ Het is nu dicht."));
-    if (r.rough) routeBox.append(el("br"), el("small", t("The route service didn't answer, so this is a straight-line estimate.",
-                                                        "De routeservice reageerde niet, dus dit is een schatting in een rechte lijn.")));
-    var share = el("button", t("Share route", "Route delen")); share.type = "button";
+    var row = el("div"); row.className = "rb-status";
+    var sp = el("span", shortStatus(st)); sp.className = statusClass(st);
+    row.append(el("span", shown(sel[1]) + t(" right now", " nu")), sp);
+    routeBox.append(row);
+    if (st.open && st.until - (now.minutes + mins) < 15) { var w1 = el("p", t("You'd arrive just before it closes.", "Je komt pas aan vlak voordat het sluit.")); w1.className = "rb-warn"; routeBox.append(w1); }
+    if (!st.open && !st.unknown) { var w2 = el("p", t("It's closed right now.", "Het is nu dicht.")); w2.className = "rb-warn"; routeBox.append(w2); }
+    if (r.rough) { var sm = el("p", t("The route service didn't answer, so this is a straight-line estimate.", "De routeservice reageerde niet, dus dit is een schatting in een rechte lijn.")); sm.className = "small"; sm.style.marginTop = "8px"; routeBox.append(sm); }
+    var btns = el("div"); btns.className = "rb-btns";
+    var share = el("button", t("Share route", "Route delen")); share.type = "button"; share.className = "btn";
     share.addEventListener("click", function () {
       var link = location.origin + location.pathname + "?from=" + encodeURIComponent(sel[0]) + "&to=" + encodeURIComponent(sel[1]);
-      if (navigator.share) navigator.share({ title: sel[0] + " → " + sel[1], url: link }).catch(function () {});
+      if (navigator.share) navigator.share({ title: shown(sel[0]) + " → " + shown(sel[1]), url: link }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { share.textContent = t("Link copied", "Link gekopieerd"); });
     });
-    var clear = el("button", t("Clear", "Wissen")); clear.type = "button";
-    clear.addEventListener("click", function () { sel = []; clearRoute(); hint(); restyle(); try { history.replaceState(null, "", location.pathname); } catch (e) {} });
-    routeBox.append(el("br"), share, " ", clear);
+    var clear = el("button", t("Clear", "Wissen")); clear.type = "button"; clear.className = "btn primary";
+    clear.addEventListener("click", clearAll);
+    btns.append(share, clear);
+    routeBox.append(btns);
+  }
+
+  // search: pick a building by name
+  var search = document.getElementById("where"), list = document.getElementById("places");
+  if (search && list) {
+    places.slice().sort(function (a, b) { return nameOf(a) < nameOf(b) ? -1 : 1; }).forEach(function (p) { var o = el("option"); o.value = nameOf(p); list.append(o); });
+    function pick() {
+      var v = search.value.trim().toLowerCase();
+      var p = places.filter(function (x) { return nameOf(x).toLowerCase() === v || x.name.toLowerCase() === v; })[0];
+      if (!p) return;
+      if (!centers[p.name]) { routeBox.replaceChildren(el("p", t(nameOf(p) + " isn't on the map (yet).", nameOf(p) + " staat (nog) niet op de kaart."))); return; }
+      search.value = ""; search.blur();
+      if (sel.length === 1 && sel[0] === p.name) return;
+      choose(p.name);
+      if (sel.length === 1) map.setView(centers[p.name], Math.max(map.getZoom ? map.getZoom() : 17, 17));
+    }
+    search.addEventListener("change", pick);
+    search.addEventListener("keydown", function (e) { if (e.key === "Enter") pick(); });
   }
 
   hint();

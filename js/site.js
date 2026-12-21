@@ -21,7 +21,7 @@
 
   // dutch phones go to the dutch page on their first visit
   var langLink = null;
-  function findLangLink() { return document.querySelector("nav a[hreflang]"); }
+  function findLangLink() { return document.querySelector("header a[hreflang]"); }
   if (!NL && !load("istueopen-lang") && /^nl\b/i.test(navigator.language || "")) {
     document.addEventListener("DOMContentLoaded", function () {
       langLink = findLangLink();
@@ -30,21 +30,23 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    var nav = document.querySelector("nav");
     langLink = findLangLink();
     if (langLink) langLink.addEventListener("click", function () { save("istueopen-lang", langLink.getAttribute("hreflang")); });
 
-    // light/dark toggle
-    if (nav) {
+    // light/dark toggle, next to the language button
+    var tools = document.querySelector("header .tools");
+    if (tools) {
       var btn = document.createElement("button");
-      btn.type = "button"; btn.id = "theme";
+      btn.type = "button"; btn.id = "theme"; btn.className = "tool";
+      var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+      var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
       function isDark() {
         var set = document.documentElement.getAttribute("data-theme");
         return set ? set === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
       }
       function label() {
         var dark = isDark();
-        btn.textContent = dark ? "☀️" : "🌙";
+        btn.innerHTML = dark ? SUN : MOON;
         btn.title = dark ? t("Switch to light mode", "Naar lichte modus") : t("Switch to dark mode", "Naar donkere modus");
         btn.setAttribute("aria-label", btn.title);
       }
@@ -53,9 +55,11 @@
         document.documentElement.setAttribute("data-theme", next);
         save("istueopen-theme", next);
         label();
+        document.dispatchEvent(new Event("themechange"));
       });
+      document.addEventListener("themechange", label);
       label();
-      nav.append(btn);
+      tools.append(btn);
     }
 
     // back to top
@@ -69,40 +73,12 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    // menu to jump to each section (sticky on phones)
-    var jump = document.querySelector(".jump"), targets = [].slice.call(document.querySelectorAll("[data-jump]"));
-    if (jump && targets.length) {
-      var links = targets.map(function (sec) {
-        var a = document.createElement("a");
-        a.href = "#" + sec.id; a.textContent = sec.getAttribute("data-jump");
-        jump.append(a);
-        return a;
-      });
-      var current = null;
-      function showLinks() { targets.forEach(function (sec, i) { if (links[i].hidden !== sec.hidden) links[i].hidden = sec.hidden; }); }
-      function onJumpScroll() {
-        jump.classList.toggle("stuck", jump.getBoundingClientRect().top <= 0 && window.scrollY > 0);
-        var pick = null;
-        targets.forEach(function (sec, i) { if (!sec.hidden && sec.getBoundingClientRect().top < 120) pick = i; });
-        if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) pick = targets.length - 1;
-        if (pick === current) return;
-        current = pick;
-        links.forEach(function (a, i) { a.classList.toggle("on", i === pick); if (i === pick) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
-        if (pick !== null && jump.scrollWidth > jump.clientWidth) jump.scrollTo({ left: links[pick].offsetLeft - 16, behavior: "smooth" });
-      }
-      if (window.MutationObserver) { var mo = new MutationObserver(showLinks); targets.forEach(function (sec) { mo.observe(sec, { attributes: true, attributeFilter: ["hidden"] }); }); }
-      showLinks();
-      window.addEventListener("scroll", onJumpScroll, { passive: true });
-      window.addEventListener("resize", onJumpScroll);
-      onJumpScroll();
-    }
-
     // note when there's no internet (the page then shows the saved version)
     var note = document.createElement("p");
     note.id = "offline"; note.hidden = navigator.onLine !== false;
     note.textContent = t("You're offline. These are the hours from your last visit; the open/closed status is still worked out live.",
                          "Je bent offline. Dit zijn de tijden van je vorige bezoek; open of dicht wordt nog steeds live berekend.");
-    if (nav) nav.after(note); else document.body.prepend(note);
+    var main = document.querySelector("main"); if (main) main.before(note); else document.body.prepend(note);
     window.addEventListener("online", function () { note.hidden = true; });
     window.addEventListener("offline", function () { note.hidden = false; });
   });

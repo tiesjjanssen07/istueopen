@@ -17,46 +17,36 @@
 <meta property="og:url" content="https://istueopen.nl/nl/kaart">
 <meta property="og:image" content="https://istueopen.nl/img/preview-nl.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/site.js"></script>
 </head>
 <body>
-
-<nav>
-  <a href="./">Is het open?</a> |
-  <a href="kaart" aria-current="page">Kaart</a> |
-  <a href="eten">Eten</a> |
-  <a href="../map" hreflang="en" lang="en" aria-label="English" title="English">EN</a>
-</nav>
-<hr>
-
-<h1>Kaart van de campus</h1>
-<p id="clock"></p>
-<p>Tik op een gebouw en daarna op waar je heen wilt. De looproute volgt echte paden.</p>
-
-<div id="mapcard">
+<header class="top">
+  <a class="logo" href="./" aria-label="istueopen, nu"><span class="mark" aria-hidden="true"></span>istueopen</a>
+  <nav class="links" aria-label="Menu"><a href="./">Nu</a><a href="eten">Eten</a><a href="kaart" aria-current="page">Kaart</a><a href="meer">Meer</a></nav>
+  <div class="tools"><a class="tool" href="../map" hreflang="en" lang="en" aria-label="English" title="English">EN</a></div>
+</header>
+<main>
+<h1 class="page-title">Kaart van de campus</h1>
+<p class="page-sub" id="clock"></p>
+<div class="mapwrap" style="margin-top:16px">
   <div id="map"></div>
-  <div class="legend">
-    <span><span class="dot open"></span>Open</span>
-    <span><span class="dot soon"></span>Sluit binnenkort</span>
-    <span><span class="dot closed"></span>Dicht</span>
-    <span><span class="dot route"></span>Jouw route</span>
-    <span><span class="dot walk"></span>Loopbrug</span>
+  <div class="map-top">
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label for="where" class="sr">Zoek een gebouw</label><input id="where" type="search" list="places" placeholder="Zoek een gebouw" autocomplete="off"></div>
+    <datalist id="places"></datalist>
+    <div class="legend" aria-hidden="true"><span><i class="dot open"></i>Open</span><span><i class="dot soon"></i>Sluit bijna</span><span><i class="dot closed"></i>Gesloten</span><span><i class="dot route"></i>Jouw route</span><span><i class="dot walk"></i>Loopbrug</span></div>
   </div>
 </div>
-<p id="routebox" role="status"></p>
+<div id="routebox" role="status"></div>
 <p id="missing"></p>
-<p><small>Kaartgegevens © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers. Routes: <a href="https://routing.openstreetmap.de/">FOSSGIS</a>. Looptijden zijn een schatting. Een loopbrug telt als open als de gebouwen aan beide kanten open zijn; er zijn geen officiële tijden voor de loopbruggen. Routes gaan door open loopbruggen als je zo binnen kunt blijven. <a href="melden?place=Campus%20map">Ontbreekt er een gebouw of klopt een route niet? Laat het weten.</a></small></p>
-
-<hr>
-<footer>
-  <p><small>Onofficieel studentenproject, niet gemaakt door of verbonden aan de TU/e. Deze site telt bezoeken anoniem met GoatCounter, zonder cookies. <a href="privacy">Privacy</a>.</small></p>
-</footer>
-
+<p class="small">Kaartgegevens © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers. Routes: <a href="https://routing.openstreetmap.de/">FOSSGIS</a>. Looptijden zijn een schatting. Een loopbrug telt als open als de gebouwen aan beide kanten open zijn; er zijn geen officiële tijden voor de loopbruggen. Routes gaan door open loopbruggen als je zo binnen kunt blijven. <a href="melden?place=Campus%20map">Ontbreekt er een gebouw of klopt een route niet? Laat het weten.</a></p>
+</main>
+<footer><p><b>Onofficieel studentenproject, niet gemaakt door of verbonden aan de TU/e.</b> Bezoeken worden anoniem geteld met GoatCounter, zonder cookies. <a href="privacy">Privacy</a></p></footer>
+<nav class="tabs" aria-label="Menu"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Nu</a><a href="eten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/></svg>Eten</a><a href="kaart" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Kaart</a><a href="meer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Meer</a></nav>
 <script src="../js/hours.js"></script>
 <script src="../js/open.js"></script>
 <script src="../js/map.js"></script>

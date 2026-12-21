@@ -11,19 +11,16 @@
 <script src="js/site.js"></script>
 </head>
 <body>
-
-<nav>
-  <a href="./">Is it open?</a> |
-  <a href="map">Map</a> |
-  <a href="food">Food</a> |
-  <a href="nl/privacy" hreflang="nl" lang="nl" aria-label="Nederlands" title="Nederlands">NL</a>
-</nav>
-<hr>
-
+<header class="top">
+  <a class="logo" href="./" aria-label="istueopen, home"><span class="mark" aria-hidden="true"></span>istueopen</a>
+  <nav class="links" aria-label="Menu"><a href="./">Now</a><a href="food">Food</a><a href="map">Map</a><a href="more">More</a></nav>
+  <div class="tools"><a class="tool" href="nl/privacy" hreflang="nl" lang="nl" aria-label="Nederlands" title="Nederlands">NL</a></div>
+</header>
+<main class="prose">
 <h1>Privacy</h1>
 <p><b>In short:</b> this site has no accounts, no cookies, no ads and no tracking. It does not know who you are.
 The only personal data it can receive is what you choose to type into the report form.</p>
-<p><small>Last updated: 18 November 2026</small></p>
+<p><small>Last updated: 21 December 2026</small></p>
 
 <h2>Who runs this site?</h2>
 <p>Is the TU/e open? is an unofficial, non-commercial project by a TU/e student. It is not made by or affiliated with TU/e.
@@ -72,6 +69,7 @@ For questions about your data, use the <a href="report">report form</a> (choose 
 <h2>Stored only on your own device</h2>
 <p>Some things are saved in your browser only and are never sent anywhere: the buildings you pin with ☆, your choice of light or dark mode, your language, the building outlines for the map, and a copy of the site's pages so it also opens without internet.
 You can remove all of this by clearing your browser data for this site.</p>
+<p>The calendar file on the Plan ahead page is made on your own device. Nothing is sent or stored when you download it.</p>
 
 <h2>Links to other sites</h2>
 <p>Building names open Google Maps, and some links go to TU/e websites. Those sites have their own privacy policies.
@@ -84,6 +82,7 @@ Nothing is loaded from them until you click.</p>
   <li>If you think something is wrong, you can complain to the Dutch data protection authority,
       the <a href="https://www.autoriteitpersoonsgegevens.nl/en">Autoriteit Persoonsgegevens</a>.</li>
 </ul>
-
+</main>
+<nav class="tabs" aria-label="Menu"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Now</a><a href="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/></svg>Food</a><a href="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</a><a href="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</a></nav>
 </body>
 </html>

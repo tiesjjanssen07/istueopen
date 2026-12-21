@@ -21,98 +21,47 @@
 <link rel="alternate" hreflang="nl" href="https://istueopen.nl/nl/eten">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/site.js"></script>
 </head>
 <body>
-
-<nav>
-  <a href="./">Is it open?</a> |
-  <a href="map">Map</a> |
-  <a href="food" aria-current="page">Food</a> |
-  <a href="nl/eten" hreflang="nl" lang="nl" aria-label="Nederlands" title="Nederlands">NL</a>
-</nav>
-<hr>
-
-<div id="banner" hidden></div>
-
-<h1>Can I get food on campus right now?</h1>
-<h2 id="answer">Checking…</h2>
-<p id="summary"></p>
-<p id="clock"></p>
-<div class="jump" role="navigation" aria-label="On this page"></div>
-<hr>
-<div id="mine" hidden data-jump="Your places"></div>
-
-<noscript>
-  <p><b>Turn on JavaScript to see what's open right now.</b>
-  You can also check the <a href="https://www.tue.nl/en/our-university/about-the-university/facilities/catering">official TU/e food outlets page</a>.</p>
-</noscript>
-
-<h2 id="all" data-jump="All places">All places to eat and drink</h2>
-<table border="1" cellpadding="6" cellspacing="0">
-  <thead id="head"></thead>
-  <tbody id="food"></tbody>
-</table>
-
-<h2 id="info" data-jump="Good to know">Good to know</h2>
-<ul>
-  <li>Tap ☆ next to a name to pin it to the top.</li>
-  <li>Canteens are mostly open around lunch on weekdays. In the evening and at weekends, Hubble is usually your best bet.</li>
-  <li>Tap a name to see it on Google Maps, or use the <a href="map">campus map</a> for walking routes.</li>
-  <li>TU/e doesn't list weekend hours for the canteens, so they are shown as closed at weekends.</li>
-  <li>Hours often change during holidays, the summer and exam weeks (sometimes with extra dinner options).</li>
-  <li>Tip: add this site to your phone's home screen (browser menu → “Add to Home screen”) to open it like an app.</li>
-</ul>
-
-<hr>
+<header class="top">
+  <a class="logo" href="./" aria-label="istueopen, home"><span class="mark" aria-hidden="true"></span>istueopen</a>
+  <nav class="links" aria-label="Menu"><a href="./">Now</a><a href="food" aria-current="page">Food</a><a href="map">Map</a><a href="more">More</a></nav>
+  <div class="tools"><a class="tool" href="nl/eten" hreflang="nl" lang="nl" aria-label="Nederlands" title="Nederlands">NL</a></div>
+</header>
+<main>
+<section class="hero" aria-live="polite">
+  <div class="live" id="live"></div>
+  <h1 id="answer">Checking…</h1>
+  <p class="sub" id="summary"></p>
+</section>
+<div class="notes"><div id="banner" hidden></div></div>
+<noscript><p><b>Turn on JavaScript to see what's open right now.</b> You can also check the <a href="https://www.tue.nl/en/our-university/about-the-university/facilities/catering">official TU/e food outlets page</a>.</p></noscript>
+<section id="pins" hidden>
+  <div class="head"><h2>Your places</h2></div>
+  <div class="tiles"></div>
+</section>
+<div class="chips" id="chips" role="group" aria-label="Filter" style="margin-top:22px"></div>
+<h2 class="group open" id="g-open">Open now</h2>
+<ul class="list grid" id="open"></ul>
+<h2 class="group" id="g-later" hidden>Later today</h2>
+<ul class="list grid" id="later"></ul>
+<h2 class="group" id="g-closed" hidden>Closed for today</h2>
+<ul class="list grid" id="closed"></ul>
+<p class="empty" id="none" hidden>Nothing matches.</p>
+<details class="info" id="info"><summary>Good to know</summary><ul><li>Tap a name to see its hours for the next 7 days.</li><li>Tap ☆ to pin a place to the top.</li><li>Canteens are mostly open around lunch on weekdays. In the evening and at weekends, Hubble is usually your best bet.</li><li>TU/e doesn't list weekend hours for the canteens, so they are shown as closed at weekends.</li><li>Hours often change during holidays, the summer and exam weeks (sometimes with extra dinner options).</li><li>Use the <a href="map">campus map</a> for walking routes.</li></ul></details>
+</main>
 <footer>
-  <p><small>
-    <b>Unofficial student project, not made by or affiliated with TU/e.</b>
-    Hours last checked: <span id="checked"></span>, taken from the
-    <a href="https://www.tue.nl/en/our-university/about-the-university/facilities/catering">official TU/e food outlets page</a>.
-    When in doubt, trust the official page.
-    <a href="report">Spotted wrong hours? Let me know.</a>
-    <a href="privacy">Privacy</a>.
-    This site counts visits anonymously with GoatCounter, without cookies.
-  </small></p>
+  <p><b>Unofficial student project, not made by or affiliated with TU/e.</b> Hours last checked: <span id="checked"></span>, taken from the <a href="https://www.tue.nl/en/our-university/about-the-university/facilities/catering">official TU/e food outlets page</a>. When in doubt, trust the official page.</p>
+  <p><a href="report">Spotted wrong hours? Let me know.</a> · <a href="privacy">Privacy</a> · Visits are counted anonymously with GoatCounter, without cookies.</p>
 </footer>
-
+<nav class="tabs" aria-label="Menu"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Now</a><a href="food" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/></svg>Food</a><a href="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</a><a href="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</a></nav>
 <script src="js/hours.js"></script>
 <script src="js/open.js"></script>
-<script>
-function render() {
-  var now = amsterdamNow();
-  renderBanner("banner", now);
-  renderTable("head", "food", window.FOOD, now, true);
-  renderMine("mine", window.FOOD, now, "Your places");
-
-  var known = window.FOOD.filter(function (f) { return !f.unknown; });
-  var open = known.filter(function (f) { return status(f, now).open; });
-  var answer = document.getElementById("answer"), summary = document.getElementById("summary");
-  if (open.length === 0) {
-    answer.textContent = "❌ NO, everything with known hours is closed.";
-    summary.textContent = "Check the list below for the next opening.";
-  } else {
-    answer.textContent = "✅ YES, " + open.length + (open.length === 1 ? " place is" : " places are") + " open.";
-    summary.textContent = "Open now: " + open.map(function (f) {
-      return nameOf(f) + (f.building ? " (" + buildingOf(f) + ")" : "");
-    }).join(", ") + ".";
-  }
-  var hol = holidayWarning(now);
-  if (hol) {
-    answer.textContent = "⚠️ NOT SURE, it's " + hol + ".";
-    summary.textContent = "Hours may be different today. The list below shows the normal hours.";
-  }
-  document.getElementById("clock").textContent = "It is " + DAYS[now.day] + " " + now.time + " in Eindhoven.";
-  addChecked(document.getElementById("clock"), now);
-}
-
-document.getElementById("checked").textContent = checkedText();
-keepFresh(render);
-</script>
+<script src="js/food.js"></script>
 <!-- goatcounter -->
 <script data-goatcounter="https://istueopen.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

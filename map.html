@@ -17,46 +17,36 @@
 <meta property="og:url" content="https://istueopen.nl/map">
 <meta property="og:image" content="https://istueopen.nl/img/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <link rel="stylesheet" href="css/style.css">
 <script src="js/site.js"></script>
 </head>
 <body>
-
-<nav>
-  <a href="./">Is it open?</a> |
-  <a href="map" aria-current="page">Map</a> |
-  <a href="food">Food</a> |
-  <a href="nl/kaart" hreflang="nl" lang="nl" aria-label="Nederlands" title="Nederlands">NL</a>
-</nav>
-<hr>
-
-<h1>Campus map</h1>
-<p id="clock"></p>
-<p>Tap a building, then tap where you want to go. The walking route follows real paths.</p>
-
-<div id="mapcard">
+<header class="top">
+  <a class="logo" href="./" aria-label="istueopen, home"><span class="mark" aria-hidden="true"></span>istueopen</a>
+  <nav class="links" aria-label="Menu"><a href="./">Now</a><a href="food">Food</a><a href="map" aria-current="page">Map</a><a href="more">More</a></nav>
+  <div class="tools"><a class="tool" href="nl/kaart" hreflang="nl" lang="nl" aria-label="Nederlands" title="Nederlands">NL</a></div>
+</header>
+<main>
+<h1 class="page-title">Campus map</h1>
+<p class="page-sub" id="clock"></p>
+<div class="mapwrap" style="margin-top:16px">
   <div id="map"></div>
-  <div class="legend">
-    <span><span class="dot open"></span>Open</span>
-    <span><span class="dot soon"></span>Closes soon</span>
-    <span><span class="dot closed"></span>Closed</span>
-    <span><span class="dot route"></span>Your route</span>
-    <span><span class="dot walk"></span>Walkway</span>
+  <div class="map-top">
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label for="where" class="sr">Find a building</label><input id="where" type="search" list="places" placeholder="Find a building" autocomplete="off"></div>
+    <datalist id="places"></datalist>
+    <div class="legend" aria-hidden="true"><span><i class="dot open"></i>Open</span><span><i class="dot soon"></i>Closes soon</span><span><i class="dot closed"></i>Closed</span><span><i class="dot route"></i>Your route</span><span><i class="dot walk"></i>Walkway</span></div>
   </div>
 </div>
-<p id="routebox" role="status"></p>
+<div id="routebox" role="status"></div>
 <p id="missing"></p>
-<p><small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Routes: <a href="https://routing.openstreetmap.de/">FOSSGIS</a>. Walking times are an estimate. Walkways count as open when the buildings on both ends are open; there are no official walkway hours. Routes go through open walkways when that keeps you inside. <a href="report?place=Campus%20map">Building missing or route wrong? Let me know.</a></small></p>
-
-<hr>
-<footer>
-  <p><small>Unofficial student project, not made by or affiliated with TU/e. This site counts visits anonymously with GoatCounter, without cookies. <a href="privacy">Privacy</a>.</small></p>
-</footer>
-
+<p class="small">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Routes: <a href="https://routing.openstreetmap.de/">FOSSGIS</a>. Walking times are an estimate. Walkways count as open when the buildings on both ends are open; there are no official walkway hours. Routes go through open walkways when that keeps you inside. <a href="report?place=Campus%20map">Building missing or route wrong? Let me know.</a></p>
+</main>
+<footer><p><b>Unofficial student project, not made by or affiliated with TU/e.</b> Visits are counted anonymously with GoatCounter, without cookies. <a href="privacy">Privacy</a></p></footer>
+<nav class="tabs" aria-label="Menu"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Now</a><a href="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/></svg>Food</a><a href="map" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</a><a href="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</a></nav>
 <script src="js/hours.js"></script>
 <script src="js/open.js"></script>
 <script src="js/map.js"></script>

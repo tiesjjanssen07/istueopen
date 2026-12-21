@@ -1,10 +1,11 @@
 // keeps a copy of the site so it also opens without internet.
 // always tries the network first, so updates show up straight away when online.
-var CACHE = "istueopen-v28";
+var CACHE = "istueopen-v29";
 var FILES = [
-  "./", "food", "map", "report", "privacy", "404.html",
-  "nl/", "nl/eten", "nl/kaart", "nl/melden", "nl/privacy",
-  "css/style.css", "js/hours.js", "js/open.js", "js/site.js", "js/map.js", "img/favicon.png", "img/icon-192.png", "manifest.webmanifest", "nl/manifest.webmanifest"
+  "./", "food", "map", "more", "report", "privacy", "404.html",
+  "nl/", "nl/eten", "nl/kaart", "nl/meer", "nl/melden", "nl/privacy",
+  "css/style.css", "fonts/inter-400.woff", "fonts/inter-600.woff", "fonts/inter-700.woff", "fonts/inter-800.woff",
+  "js/hours.js", "js/open.js", "js/site.js", "js/home.js", "js/food.js", "js/more.js", "js/map.js", "img/favicon.png", "img/icon-192.png", "manifest.webmanifest", "nl/manifest.webmanifest"
 ];
 
 self.addEventListener("install", function (e) {

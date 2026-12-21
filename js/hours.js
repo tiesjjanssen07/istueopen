@@ -35,7 +35,7 @@ window.BUILDINGS = [
 
 // other services
 window.SERVICES = [
-  { name: "Library", nameNl: "Bibliotheek", building: "MetaForum", weekdays: "08:00-22:00", weekend: "10:00-21:00",
+  { name: "Library", nameNl: "Bibliotheek", building: "MetaForum", study: true, weekdays: "08:00-22:00", weekend: "10:00-21:00",
     mapQuery: "TU/e Library MetaForum Eindhoven",
     note: "TU/e ID card needed during exam weeks", noteNl: "TU/e-kaart nodig in tentamenweken" },
   // from https://ssceindhoven.tue.nl (faq)

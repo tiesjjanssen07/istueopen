@@ -26,8 +26,8 @@
     }
   ],
   "display": "standalone",
-  "background_color": "#fafaf8",
-  "theme_color": "#fafaf8",
+  "background_color": "#f5f6f8",
+  "theme_color": "#f5f6f8",
   "shortcuts": [
     {
       "name": "Kaart",
@@ -44,6 +44,17 @@
       "name": "Eten",
       "short_name": "Eten",
       "url": "eten",
+      "icons": [
+        {
+          "src": "../img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Vooruit plannen",
+      "short_name": "Plannen",
+      "url": "meer",
       "icons": [
         {
           "src": "../img/icon-192.png",

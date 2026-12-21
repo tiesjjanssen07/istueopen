@@ -34,6 +34,10 @@ function addDays(dateStr, n) {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+function shortDay(dateStr) {
+  var d = new Date(dateStr + "T12:00:00Z");
+  return DAYS[d.getUTCDay()].slice(0, NL ? 2 : 3) + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()].slice(0, 3);
+}
 function prettyDate(dateStr) {
   var d = new Date(dateStr + "T12:00:00Z");
   return DAYS[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()];
@@ -87,19 +91,6 @@ function capRange(r, closeAt) {
   if (p.open >= c) return null;
   return p.close > c ? r.split("-")[0] + "-" + closeAt : r;
 }
-// small "hours checked 11 nov" after the clock line, orange when it's over two weeks old
-function addChecked(box, now) {
-  var c = window.HOURS_CHECKED;
-  if (!box || !/^\d{4}-\d{2}-\d{2}$/.test(c || "")) return;
-  var d = new Date(c + "T12:00:00Z"), age = Math.round((new Date(now.date + "T12:00:00Z") - d) / 864e5);
-  var text = d.getUTCDate() + " " + MONTHS[d.getUTCMonth()].slice(0, 3) + (c.slice(0, 4) !== now.date.slice(0, 4) ? " " + c.slice(0, 4) : "");
-  var sp = el("span");
-  sp.className = "checked" + (age > 14 ? " old" : "");
-  sp.textContent = "· " + (age > 14 ? t("hours checked " + Math.floor(age / 7) + " weeks ago", "tijden " + Math.floor(age / 7) + " weken geleden gecontroleerd")
-                            : t("hours checked " + text, "tijden gecontroleerd op " + text));
-  sp.title = t("Last checked against the official TU/e pages", "Laatst vergeleken met de officiële TU/e-pagina's");
-  box.append(" ", sp);
-}
 function checkedText() {
   var c = window.HOURS_CHECKED;
   if (!c) return t("unknown", "onbekend");
@@ -115,16 +106,6 @@ function weekendText(b) {
     return t("Sat ", "za ") + dash(sat) + t(", Sun ", ", zo ") + dash(sun);
   }
   return dash(b.weekend);
-}
-
-function mapLink(b) {
-  if (b.href) { var w = el("a", nameOf(b)); w.href = b.href; w.title = t("Show it on the campus map", "Bekijk het op de kaart"); return w; }
-  var q = b.mapQuery || ((b.building && b.building !== b.name ? b.name + " " + b.building : b.name) + " TU Eindhoven");
-  var a = el("a", nameOf(b));
-  a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
-  a.target = "_blank"; a.rel = "noopener";
-  a.title = t("Show " + b.name + " on the map", nameOf(b) + " op de kaart bekijken");
-  return a;
 }
 
 function status(b, now) {
@@ -153,111 +134,419 @@ function status(b, now) {
 }
 
 function statusClass(s) { return s.open ? (s.soon ? "soon" : "open") : (s.unknown ? "unknown" : "closed"); }
-// colour of the big answer box
-function markAnswer() {
-  var a = document.getElementById("answer");
-  if (!a) return;
-  var c = a.textContent.charAt(0);
-  a.className = c === "✅" ? "yes" : c === "❌" ? "no" : "warn";
-  // the same emoji at the end of the tab title
-  if (!markAnswer.title) markAnswer.title = document.title;
-  document.title = markAnswer.title + " " + (c === "✅" ? "✅" : c === "❌" ? "❌" : "🟠");
+
+// the answer at the top also shows as an emoji at the end of the tab title
+function setAnswer(kind) {
+  if (!setAnswer.title) setAnswer.title = document.title;
+  document.title = setAnswer.title + " " + (kind === "yes" ? "✅" : kind === "no" ? "❌" : "🟠");
+  document.documentElement.setAttribute("data-answer", kind);
 }
 
 function el(tag, text) { var e = document.createElement(tag); if (text != null) e.textContent = text; return e; }
 
-// desktop gets the full table, phones get cards with filters
-var filters = {};
-function renderTable(headId, bodyId, items, now, withBuilding) {
-  var narrow = window.innerWidth < 700;
-  var head = document.getElementById(headId), body = document.getElementById(bodyId);
-  var table = head.parentNode;
-  head.replaceChildren(); body.replaceChildren();
-  var box = document.getElementById(bodyId + "-cards");
-  if (!box) {
-    box = el("div"); box.id = bodyId + "-cards"; box.className = "cardbox";
-    table.parentNode.insertBefore(box, table.nextSibling);
-  }
-  box.replaceChildren();
-  table.hidden = narrow; box.hidden = !narrow;
-  if (narrow) return renderCards(box, bodyId, items, now, withBuilding);
-
-  var cols = [items[0] && items[0].walkway ? t("Walkway", "Loopbrug") : withBuilding ? t("Name", "Naam") : t("Building", "Gebouw"), t("Right now", "Nu"), t("Today", "Vandaag"), t("Mon–Fri", "ma–vr"), t("Sat–Sun", "za–zo")];
-  var hr = el("tr");
-  cols.forEach(function (c) { var th = el("th", c); th.scope = "col"; hr.append(th); });
-  head.append(hr);
-
-  items.forEach(function (b) {
-    var s = status(b, now), today = hoursOn(b, now.date, now.day);
-    var tr = el("tr");
-    if (linkedName() === b.name) tr.className = "linked";
-    var th = el("th"); th.scope = "row";
-    var line = el("span"); line.className = "name";
-    line.append(mapLink(b), starButton(b));
-    th.append(line);
-    tr.append(th);
-    if (withBuilding && b.building) { var meta = el("span", buildingOf(b)); meta.className = "meta"; th.append(meta); }
-    if (noteOf(b)) { var note = el("span", noteOf(b)); note.className = "note"; th.append(note); }
-    var now_td = el("td");
-    now_td.className = "status " + statusClass(s);
-    if (s.open) now_td.append(el("b", s.text)); else now_td.textContent = s.text;
-    tr.append(now_td);
-    var td0 = el("td", b.unknown ? "?" : dash(today.range) + (today.label ? " (" + today.label + ")" : "")); td0.className = "time"; tr.append(td0);
-    var td1 = el("td", b.unknown ? "?" : dash(b.weekdays)); td1.className = "time"; tr.append(td1);
-    var td2 = el("td"); td2.className = "time";
-    (b.unknown ? "?" : weekendText(b)).split(", ").forEach(function (x, i) { if (i) td2.append(el("br")); td2.append(x); });
-    tr.append(td2);
-    body.append(tr);
-  });
+// icons, drawn in the current text colour
+var ICON = {
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  share: '<path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  pin: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  cup: '<path d="M5 8h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V8zM16 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/>',
+  meal: '<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  rain: '<path d="M7 15a4 4 0 0 1 .9-7.9A6 6 0 0 1 19 9a3.5 3.5 0 0 1-.5 7H7zM8 19l-1 2M12 19l-1 2M16 19l-1 2"/>',
+  home: '<path d="M3 21h18M5 21V8l7-5 7 5v13M10 21v-6h4v6"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+  swap: '<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',
+  out: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+};
+function icon(name) {
+  var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = ICON[name];
+  return svg;
 }
 
-function makeCard(b, s, withBuilding) {
-  var li = el("li"); li.className = "card " + statusClass(s) + (linkedName() === b.name ? " linked" : "");
-  var main = el("div"); main.className = "main";
-  var top = el("div"); top.className = "top";
-  var name = el("b"); name.append(mapLink(b));
-  var st = el("span", s.text.replace(/^\S+\s/, "")); st.className = "st";
-  top.append(name, st);
-  main.append(top);
+// texts for the lists, without the emoji
+function shortStatus(s) {
+  var x = s.text.replace(/^\S+\s/, "").replace(/ \(\d\d:\d\d\)$/, "");
+  if (!s.open) x = x.replace(/^(Closed|Gesloten), (\w)/, function (m, a, c) { return c.toUpperCase(); });
+  return x;
+}
+function minutesText(m) {
+  if (m < 60) return m + " min";
+  var h = Math.floor(m / 60), r = m % 60;
+  return h + t("h", "u") + (r ? " " + r + "m" : "");
+}
+function timeLeft(s, now) {
+  if (!s.open) return "";
+  return t(minutesText(s.until - now.minutes) + " left", "nog " + minutesText(s.until - now.minutes));
+}
+function joinNames(list) {
+  if (list.length < 2) return list.join("");
+  return list.slice(0, -1).join(", ") + t(" and ", " en ") + list[list.length - 1];
+}
+function isFood(b) { return (window.FOOD || []).indexOf(b) !== -1; }
+function isService(b) { return (window.SERVICES || []).indexOf(b) !== -1; }
+function onMap(b) { return (window.BUILDINGS || []).indexOf(b) !== -1 || (isService(b) && !!b.osm); }
+function foodType(f) { return f.type || (/caf[eé]|coffee|brownies/i.test(f.name) ? "cup" : "meal"); }
+function closedAllWeek(b) { return !b.weekdays && !b.weekend && b.saturday === undefined && b.sunday === undefined; }
+
+// the day on the bars runs from 06:00 to 02:00
+var T0 = 360, SPAN = 1200;
+function dayOf(now) {
+  return now.minutes < T0 ? { date: addDays(now.date, -1), day: (now.day + 6) % 7, m: now.minutes + 1440 } : { date: now.date, day: now.day, m: now.minutes };
+}
+function timeBar(b, date, day, nowM) {
+  var bar = el("div"); bar.className = "bar"; bar.setAttribute("aria-hidden", "true");
+  var r = parseRange(hoursOn(b, date, day).range);
+  if (r) {
+    var a = Math.max(r.open, T0), z = Math.min(r.close, T0 + SPAN);
+    if (z > a) { var i = el("i"); i.style.left = ((a - T0) / SPAN * 100).toFixed(2) + "%"; i.style.width = ((z - a) / SPAN * 100).toFixed(2) + "%"; bar.append(i); }
+  }
+  if (nowM != null && nowM >= T0 && nowM <= T0 + SPAN) {
+    var n = el("span"); n.className = "now"; n.style.left = ((nowM - T0) / SPAN * 100).toFixed(2) + "%"; bar.append(n);
+  }
+  return bar;
+}
+function scaleRow(extra) {
+  var s = el("div"); s.className = "scale" + (extra ? " " + extra : ""); s.setAttribute("aria-hidden", "true");
+  ["06", "10", "14", "18", "22", "02"].forEach(function (x) { s.append(el("span", x)); });
+  return s;
+}
+
+// one line with the normal week, e.g. "Mon–Fri 07:30–20:00 · Sat–Sun closed"
+function weekText(b) {
+  if (b.unknown) return t("Hours unknown", "Tijden onbekend");
+  if (closedAllWeek(b)) return t("Closed all week", "De hele week gesloten");
+  var we = (b.saturday !== undefined || b.sunday !== undefined) ? weekendText(b) : t("Sat–Sun ", "za–zo ") + dash(b.weekend);
+  return t("Mon–Fri ", "ma–vr ") + dash(b.weekdays) + " · " + we.replace(t("Closed", "Gesloten"), t("closed", "gesloten")).replace(t("Closed", "Gesloten"), t("closed", "gesloten"));
+}
+function metaBits(b, withBuilding) {
   var bits = [];
+  if (b.study) bits.push(t("Study spot", "Studeerplek"));
   if (withBuilding && b.building) bits.push(buildingOf(b));
-  var closedAll = !b.weekdays && !b.weekend && b.saturday === undefined && b.sunday === undefined;
-  if (!b.unknown && closedAll) bits.push(t("Closed all week", "De hele week gesloten"));
-  else if (!b.unknown) bits.push(t("Mon–Fri ", "ma–vr ") + dash(b.weekdays), (b.saturday !== undefined || b.sunday !== undefined) ? weekendText(b) : t("Sat–Sun ", "za–zo ") + weekendText(b));
-  bits = bits.map(function (x, i) { return i ? x.replace(t("Closed", "Gesloten"), t("closed", "gesloten")) : x; });
-  var sub = el("div"); sub.className = "sub";
-  bits.forEach(function (x, i) { if (i) sub.append(" · "); var sp = el("span", x); sp.className = "nw"; sub.append(sp); });
-  if (bits.length) main.append(sub);
-  if (noteOf(b)) { var note = el("div", noteOf(b)); note.className = "cnote"; main.append(note); }
-  li.append(main, starButton(b));
+  bits.push(weekText(b));
+  return bits;
+}
+function metaLine(b, withBuilding) {
+  var m = el("div"); m.className = "meta";
+  var tags = metaBits(b, withBuilding).slice(0, -1);
+  if (tags.length) m.append(tags.join(" · "), el("br"));
+  m.append(weekText(b));
+  if (noteOf(b)) { m.append(el("br"), noteOf(b)); }
+  return m;
+}
+
+// a place in a list: name (opens the details), status, the day as a bar, the week, a star
+function itemCard(b, now, o) {
+  o = o || {};
+  var s = status(b, now), li = el("li");
+  li.className = "item " + statusClass(s) + (linkedName() === b.name ? " linked" : "");
+  if (o.icon) { var ic = el("div"); ic.className = "icon"; ic.append(icon(o.icon)); li.append(ic); }
+  var body = el("div"); body.className = "body";
+  var row = el("div"); row.className = "row";
+  var nm = el("button", nameOf(b)); nm.type = "button"; nm.className = "nm";
+  nm.setAttribute("aria-haspopup", "dialog");
+  nm.addEventListener("click", function () { openSheet(b); });
+  row.append(nm);
+  if (!o.right) { var st = el("span", shortStatus(s)); st.className = "st"; row.append(st); }
+  body.append(row);
+  if (o.bar) { var d = dayOf(now); body.append(timeBar(b, d.date, d.day, d.m)); }
+  if (o.meta !== false) body.append(metaLine(b, o.withBuilding));
+  if (o.next) { var nt = nextText(b, o.next, now); if (nt) { var nx = el("div", nt.replace(/^ → /, "→ ")); nx.className = "next"; body.append(nx); } }
+  li.append(body);
+  if (o.right) {
+    var r = el("div"); r.className = "right";
+    r.append(el("b", s.open ? t("until ", "tot ") + fmt(s.until) : shortStatus(s)));
+    if (s.open) r.append(el("small", timeLeft(s, now)));
+    li.append(r);
+  }
+  if (o.star !== false) li.append(starButton(b));
   return li;
 }
 
-function renderCards(box, key, items, now, withBuilding) {
-  var opts = [["all", t("All", "Alles")], ["open", t("Open now", "Nu open")]];
-  if (items.some(function (x) { return x.study; })) opts.push(["study", t("Study spots", "Studeerplekken")]);
-  var pick = filters[key] || "all";
-  if (items.length > 4) {
-    var bar = el("div"); bar.className = "filter";
-    bar.setAttribute("role", "group"); bar.setAttribute("aria-label", t("Filter", "Filteren"));
-    opts.forEach(function (o) {
-      var btn = el("button", o[1]); btn.type = "button";
-      btn.setAttribute("aria-pressed", pick === o[0] ? "true" : "false");
-      btn.addEventListener("click", function () { filters[key] = o[0]; if (window.rerender) window.rerender(); });
-      bar.append(btn);
-    });
-    box.append(bar);
-  }
-  var ul = el("ul"); ul.className = "cards";
-  items.forEach(function (b) {
-    var s = status(b, now);
-    if (pick === "open" && !s.open) return;
-    if (pick === "study" && !b.study) return;
-    var li = makeCard(b, s, withBuilding);
-    ul.append(li);
+// pinned places as tiles
+function renderPins(boxId, items, now) {
+  var wrap = document.getElementById(boxId);
+  if (!wrap) return;
+  var tiles = wrap.querySelector(".tiles");
+  tiles.replaceChildren();
+  var names = favs().slice(), linked = linkedName();
+  var mine = names.map(function (n) { return items.filter(function (x) { return x.name === n; })[0]; }).filter(Boolean);
+  wrap.hidden = !mine.length;
+  mine.forEach(function (b) {
+    var s = status(b, now), btn = el("button"); btn.type = "button"; btn.className = "tile";
+    btn.setAttribute("aria-haspopup", "dialog");
+    var p = el("span", s.open ? (s.soon ? t("Closes soon", "Sluit bijna") : t("Open", "Open")) : s.unknown ? t("Unknown", "Onbekend") : t("Closed", "Gesloten"));
+    p.className = "pill " + statusClass(s);
+    var nm = el("span", nameOf(b)); nm.className = "name";
+    var left = el("span", s.open ? t("until ", "tot ") + fmt(s.until) + " · " + timeLeft(s, now) : shortStatus(s)); left.className = "left";
+    btn.append(p, nm, left);
+    btn.addEventListener("click", function () { openSheet(b); });
+    tiles.append(btn);
   });
-  if (!ul.children.length) { var none = el("p", t("Nothing here right now.", "Hier is nu niets.")); none.className = "empty"; box.append(none); }
-  else box.append(ul);
+  if (linked && !openSheet.done) { openSheet.done = true; var lb = items.filter(function (x) { return x.name === linked; })[0]; if (lb) setTimeout(function () { openSheet(lb); }, 50); }
+}
+
+// the details of one place, in a panel that slides up
+function openSheet(b) {
+  var d = document.getElementById("sheet");
+  if (!d) {
+    d = el("dialog"); d.id = "sheet"; d.className = "sheet"; d.setAttribute("aria-labelledby", "sheet-title");
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+    document.body.append(d);
+  }
+  openSheet.current = b;
+  fillSheet(d, b);
+  if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", "");
+}
+function fillSheet(d, b) {
+  var now = amsterdamNow(), s = status(b, now);
+  var box = el("div"); box.className = "sheet-in";
+  var grab = el("div"); grab.className = "grab"; grab.setAttribute("aria-hidden", "true");
+  var head = el("div"); head.className = "sheet-head";
+  var kind = isFood(b) ? t("Food & drinks", "Eten & drinken") + (b.building ? " · " + buildingOf(b) : "")
+           : isService(b) ? (b.building ? buildingOf(b) : t("Service", "Voorziening"))
+           : t("Building", "Gebouw");
+  if (b.study) kind += " · " + t("study spot", "studeerplek");
+  var hd = el("div"); hd.append(el("small", kind));
+  var h = el("h2", nameOf(b)); h.id = "sheet-title"; hd.append(h);
+  var x = el("button"); x.type = "button"; x.className = "x"; x.setAttribute("aria-label", t("Close", "Sluiten")); x.append(icon("close"));
+  x.addEventListener("click", function () { d.close ? d.close() : d.removeAttribute("open"); });
+  head.append(hd, x);
+  var nb = el("div"); nb.className = "now-box " + statusClass(s);
+  nb.append(el("span", shortStatus(s)));
+  if (s.open) nb.append(el("small", timeLeft(s, now)));
+  box.append(grab, head, nb);
+
+  // route, pin, share
+  var acts = el("div"); acts.className = "actions";
+  var route = el("a"); route.className = "act primary";
+  if (onMap(b)) { route.href = t("map", "kaart") + "?from=" + encodeURIComponent(b.name); route.append(icon("pin"), t("Route", "Route")); }
+  else { route.href = googleMaps(b); route.target = "_blank"; route.rel = "noopener"; route.append(icon("pin"), t("Directions", "Route")); }
+  var pin = el("button"); pin.type = "button"; pin.className = "act";
+  function pinLabel() { var on = isFav(b.name); pin.replaceChildren(icon("star"), on ? t("Pinned", "Vastgezet") : t("Pin", "Vastzetten")); pin.setAttribute("aria-pressed", on ? "true" : "false"); }
+  pinLabel();
+  pin.addEventListener("click", function () { toggleFav(b.name); pinLabel(); });
+  var share = el("button"); share.type = "button"; share.className = "act"; share.append(icon("share"), t("Share", "Delen"));
+  share.addEventListener("click", function () { sharePlace(b, share); });
+  acts.append(route, pin, share);
+  box.append(acts);
+
+  // the next 7 days
+  box.append(el("h3", t("Next 7 days", "Komende 7 dagen")));
+  var ul = el("ul"); ul.className = "week"; var labels = [];
+  for (var i = 0; i < 7; i++) {
+    var date = addDays(now.date, i), day = (now.day + i) % 7, hr = hoursOn(b, date, day);
+    var li = el("li"); if (!i) li.className = "today";
+    var dname = i === 0 ? t("Today", "Vand.") : DAYS[day].slice(0, 3);
+    li.append(el("span", dname), timeBar(b, date, day, null), el("span", b.unknown ? "?" : hr.range === "?" ? t("Unknown", "Onbekend") : dash(hr.range)));
+    li.firstChild.className = "d"; li.lastChild.className = "h";
+    var lab = hr.label || (!(window.SPECIAL_DAYS || {})[date] && holidayOn(date));
+    if (lab) labels.push(DAYS[day] + " " + Number(date.slice(8)) + ": " + lab + (hr.label ? "" : t(" (hours may differ)", " (tijden kunnen afwijken)")));
+    ul.append(li);
+  }
+  box.append(ul);
+  if (labels.length || noteOf(b)) {
+    var notes = el("p"); notes.className = "small"; notes.style.marginTop = "10px";
+    notes.textContent = labels.concat(noteOf(b) ? [noteOf(b)] : []).join(" · ");
+    box.append(notes);
+  }
+
+  // walkways from this building
+  var ws = (window.WALKWAY_LIST || []).filter(function (w) { return w.parts.indexOf(b) !== -1; });
+  if (ws.length) {
+    box.append(el("h3", t("Walkways from ", "Loopbruggen vanuit ") + nameOf(b)));
+    var rows = el("div"); rows.className = "rows";
+    ws.forEach(function (w) {
+      var other = w.parts[0] === b ? w.parts[1] : w.parts[0], ws_ = status(w, now), r = el("div");
+      var a = el("span", t("to ", "naar ") + nameOf(other));
+      var st = el("span", ws_.open ? (ws_.soon ? t("closes ", "sluit ") + fmt(ws_.until) : t("open until ", "open tot ") + fmt(ws_.until)) : closedAllWeek(other) ? noteOf(other).toLowerCase() || t("closed", "gesloten") : t("closed now", "nu dicht"));
+      st.className = statusClass(ws_);
+      r.append(a, st); rows.append(r);
+    });
+    box.append(rows);
+  }
+
+  var foot = el("p"); foot.className = "small"; foot.style.marginTop = "18px";
+  var gm = el("a", t("Open in Google Maps", "Open in Google Maps")); gm.href = googleMaps(b); gm.target = "_blank"; gm.rel = "noopener";
+  var rep = el("a", t("Report a mistake", "Fout melden")); rep.href = t("report", "melden") + "?place=" + encodeURIComponent(b.name);
+  foot.append(gm, " · ", rep);
+  box.append(foot);
+  d.replaceChildren(box);
+}
+function googleMaps(b) {
+  var q = b.mapQuery || ((b.building && b.building !== b.name ? b.name + " " + b.building : b.name) + " TU Eindhoven");
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+}
+function sharePlace(b, btn) {
+  var url = location.origin + location.pathname + "?b=" + encodeURIComponent(b.name);
+  var text = t("Is " + b.name + " open right now?", "Is " + nameOf(b) + " nu open?");
+  var label = btn.lastChild;
+  function done(msg) { var old = label.textContent; label.textContent = msg; setTimeout(function () { label.textContent = old; }, 2500); }
+  if (navigator.share) navigator.share({ title: text, text: text, url: url }).catch(function () {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { done(t("Link copied", "Link gekopieerd")); }, function () { done(url); });
+  else done(url);
+}
+
+// a small notice under the answer
+function setNote(id, kind, iconName, parts) {
+  var box = document.getElementById(id);
+  if (!box) return;
+  box.replaceChildren();
+  if (!parts) { box.hidden = true; return; }
+  box.className = "note " + kind;
+  var txt = el("div"); parts.forEach(function (p) { txt.append(p); });
+  box.append(icon(iconName), txt);
+  box.hidden = false;
+}
+
+// when a group of places closes, e.g. "Most buildings close at 20:00. Flux and Neuron stay open until 22:00, Luna until 02:00."
+function closingText(open, now) {
+  var groups = {};
+  open.forEach(function (b) { var u = status(b, now).until; (groups[u] = groups[u] || []).push(nameOf(b)); });
+  var keys = Object.keys(groups).map(Number).sort(function (a, b) { return a - b; });
+  if (keys.length === 1) return t("Open until " + fmt(keys[0]) + ".", "Open tot " + fmt(keys[0]) + ".");
+  var most = keys.reduce(function (a, k) { return groups[k].length > groups[a].length ? k : a; }, keys[0]);
+  var later = keys.filter(function (k) { return k > most; });
+  var text = t("Most close at " + fmt(most) + ".", "De meeste sluiten om " + fmt(most) + ".");
+  if (groups[most].length * 2 <= open.length) text = "";
+  var bits = later.map(function (k, i) {
+    var names = joinNames(groups[k]);
+    return i === 0 ? names + (groups[k].length > 1 ? t(" stay open until ", " blijven open tot ") : t(" stays open until ", " blijft open tot ")) + fmt(k)
+                   : names + t(" until ", " tot ") + fmt(k);
+  });
+  if (!text) {
+    bits = keys.map(function (k, i) { return joinNames(groups[k]) + t(" until ", " tot ") + fmt(k); });
+    return t("Open: ", "Open: ") + bits.join(", ") + ".";
+  }
+  return text + (bits.length ? " " + bits.join(", ") + "." : "");
+}
+
+// when places open again: the earliest day, and the most common time on that day
+function nextOpening(b, now) {
+  for (var i = 0; i <= 14; i++) {
+    var date = addDays(now.date, i), wd = (now.day + i) % 7, r = parseRange(hoursOn(b, date, wd).range);
+    if (r && (i > 0 || r.open > now.minutes)) return { days: i, at: r.open, inMin: i * 1440 + r.open - now.minutes, date: date, wd: wd };
+  }
+  return null;
+}
+function whenText(n) {
+  return n.days === 0 ? t("today", "vandaag") : n.days === 1 ? t("tomorrow", "morgen") : n.days < 7 ? t("on ", "op ") + DAYS[n.wd] : t("on ", "op ") + prettyDate(n.date);
+}
+function inText(min) {
+  if (min < 60) return t("in " + min + " min", "over " + min + " min");
+  var h = Math.round(min / 60);
+  if (h < 48) return t("in " + h + (h === 1 ? " hour" : " hours"), "over " + h + " uur");
+  return t("in " + Math.round(h / 24) + " days", "over " + Math.round(h / 24) + " dagen");
+}
+function openingText(list, now, whatEn, whatNl) {
+  var ns = list.map(function (b) { return nextOpening(b, now); }).filter(Boolean);
+  if (!ns.length) return "";
+  var first = Math.min.apply(null, ns.map(function (n) { return n.days; }));
+  var day = ns.filter(function (n) { return n.days === first; }), count = {};
+  day.forEach(function (n) { count[n.at] = (count[n.at] || 0) + 1; });
+  var at = Number(Object.keys(count).sort(function (a, b) { return count[b] - count[a] || a - b; })[0]);
+  var n = day.filter(function (x) { return x.at === at; })[0];
+  return t((day.length > 1 ? "Most " + whatEn + " open again " : "Opens again ") + whenText(n) + " at " + fmt(at) + ", " + inText(n.inMin) + ".",
+           (day.length > 1 ? "De meeste " + whatNl + " gaan weer open " : "Gaat weer open ") + whenText(n) + " om " + fmt(at) + ", " + inText(n.inMin) + ".");
+}
+
+function liveLine(id, now) {
+  var box = document.getElementById(id);
+  if (!box) return;
+  box.replaceChildren();
+  var dot = el("span"); dot.className = "dot " + (document.documentElement.getAttribute("data-answer") || "");
+  box.append(dot, t("Live · ", "Live · ") + DAYS[now.day].charAt(0).toUpperCase() + DAYS[now.day].slice(1) + " " + now.time);
+  var c = window.HOURS_CHECKED;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(c || "")) {
+    var d = new Date(c + "T12:00:00Z"), age = daysBetween(c, now.date);
+    var sp = el("span", age > 14 ? t("hours checked " + Math.floor(age / 7) + " weeks ago", "tijden " + Math.floor(age / 7) + " weken geleden gecontroleerd")
+                                 : t("hours checked ", "tijden gecontroleerd op ") + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()].slice(0, 3) + (c.slice(0, 4) !== now.date.slice(0, 4) ? " " + c.slice(0, 4) : ""));
+    if (age > 14) sp.className = "old";
+    sp.title = t("Last checked against the official TU/e pages", "Laatst vergeleken met de officiële TU/e-pagina's");
+    box.append(" · ", sp);
+  }
+}
+
+// favourites (only stored in the browser)
+var FAV_KEY = "istueopen-favourites";
+function favs() {
+  try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; }
+}
+function isFav(name) { return favs().indexOf(name) !== -1; }
+function toggleFav(name, btn) {
+  // keep the clicked star where it was, so the page doesn't jump when the pinned tiles change
+  var box = btn && btn.closest("[id]"), boxId = box ? box.id : null, before = btn ? btn.getBoundingClientRect().top : null;
+  var f = favs(), i = f.indexOf(name);
+  if (i === -1) f.push(name); else f.splice(i, 1);
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch (e) {}
+  if (window.rerender) window.rerender();
+  if (!btn) return;
+  var same = [].slice.call(document.querySelectorAll("button.star")).filter(function (s) {
+    var c = s.closest("[id]"); return s.getAttribute("data-star") === name && c && c.id === boxId;
+  })[0];
+  if (!same) return;
+  var html = document.documentElement, old = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto";
+  window.scrollBy(0, same.getBoundingClientRect().top - before);
+  html.style.scrollBehavior = old;
+  try { same.focus({ preventScroll: true }); } catch (e) { same.focus(); }
+}
+function starButton(b) {
+  var on = isFav(b.name), btn = el("button");
+  btn.type = "button"; btn.className = "star";
+  btn.title = on ? t("Unpin", "Losmaken") : t("Pin to the top", "Bovenaan vastzetten");
+  btn.setAttribute("aria-label", btn.title + ": " + nameOf(b));
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  btn.setAttribute("data-star", b.name);
+  var svg = icon("star"); if (on) svg.setAttribute("fill", "currentColor");
+  btn.append(svg);
+  btn.addEventListener("click", function () { toggleFav(b.name, btn); });
+  return btn;
+}
+
+// links like ?b=Flux
+function linkedName() {
+  var wanted;
+  try { wanted = new URLSearchParams(location.search).get("b"); } catch (e) { return null; }
+  if (!wanted) return null;
+  var all = [].concat(window.BUILDINGS || [], window.SERVICES || [], window.FOOD || []);
+  for (var i = 0; i < all.length; i++) if (all[i].name.toLowerCase() === wanted.toLowerCase()) return all[i].name;
+  return null;
+}
+
+function keepFresh(draw) {
+  function render() {
+    draw();
+    var d = document.getElementById("sheet");
+    if (d && d.open && openSheet.current) fillSheet(d, openSheet.current);
+  }
+  window.rerender = render;
+  render();
+  setInterval(render, 30000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
+}
+
+// filter buttons: [["all", "All"], ...]
+function chipGroup(boxId, opts, state, key) {
+  var box = document.getElementById(boxId);
+  if (!box || box.children.length) { if (box) [].forEach.call(box.children, function (b, i) { b.setAttribute("aria-pressed", state[key] === opts[i][0] ? "true" : "false"); }); return; }
+  opts.forEach(function (o) {
+    var b = el("button", o[1]); b.type = "button"; b.className = "chip";
+    b.setAttribute("aria-pressed", state[key] === o[0] ? "true" : "false");
+    b.addEventListener("click", function () { state[key] = o[0]; window.rerender(); });
+    box.append(b);
+  });
+}
+function matches(b, q) {
+  if (!q) return true;
+  q = q.toLowerCase();
+  return [b.name, nameOf(b), b.building, buildingOf(b), b.note, b.noteNl].some(function (x) { return x && x.toLowerCase().indexOf(q) !== -1; });
 }
 
 // match a name from openstreetmap to one of our places ("De Zwarte Doos" -> "Zwarte Doos")
@@ -344,109 +633,39 @@ function holidayWarning(now) {
   return holidayOn(now.date);
 }
 
+
+// special days today and coming up, as a notice under the answer
 function renderBanner(id, now) {
-  var box = document.getElementById(id);
-  box.replaceChildren();
   var days = window.SPECIAL_DAYS || {};
   var today = days[now.date], holiday = holidayWarning(now);
   var upcoming = [], run = null;
   for (var i = 1; i <= 15; i++) {
     var d = addDays(now.date, i), label = i > 14 ? null : days[d] ? labelOf(days[d]) : holidayOn(d);
     if (run && label === run.label) { run.end = d; continue; }
-    if (run) upcoming.push((run.end === run.start ? prettyDate(run.start) : prettyDate(run.start) + " – " + prettyDate(run.end)) + ": " + run.label);
+    if (run) upcoming.push(run);
     run = label ? { label: label, start: d, end: d } : null;
   }
-  if (!today && !holiday && upcoming.length === 0) { box.hidden = true; return; }
-  box.hidden = false;
-  var p = el("p");
-  if (today) p.append(el("b", t("Special hours today: ", "Aangepaste tijden vandaag: ") + labelOf(today) + "."),
-    t(" The times below already take this into account.", " De tijden hieronder houden hier al rekening mee."));
-  else if (holiday) p.append(el("b", t("Hours may be different today because it's " + holiday + ".", "Vandaag kunnen de tijden anders zijn, want het is " + holiday + ".")),
-    t(" The times below are the normal hours, so check the official page to be sure.", " Hieronder staan de normale tijden, dus check voor de zekerheid de officiële pagina."));
+  // a run that just carries on from today is said on today's line instead
+  var until = "";
+  if (today && upcoming.length && upcoming[0].label === labelOf(today) && upcoming[0].start === addDays(now.date, 1)) {
+    until = t(" (until " + shortDay(upcoming[0].end) + ")", " (tot en met " + shortDay(upcoming[0].end) + ")");
+    upcoming.shift();
+  }
+  upcoming = upcoming.map(function (r) { return (r.end === r.start ? shortDay(r.start) : shortDay(r.start) + " – " + shortDay(r.end)) + ": " + r.label; });
+  if (!today && !holiday && upcoming.length === 0) return setNote(id, "", "", null);
+  var parts = [];
+  if (today) parts.push(el("b", t("Special hours today: ", "Aangepaste tijden vandaag: ") + labelOf(today) + until + "."),
+    t(" The times on this page already take this into account.", " De tijden op deze pagina houden hier al rekening mee."));
+  else if (holiday) parts.push(el("b", t("Hours may be different today because it's " + holiday + ".", "Vandaag kunnen de tijden anders zijn, want het is " + holiday + ".")),
+    t(" The times on this page are the normal hours, so check the official page to be sure.", " Op deze pagina staan de normale tijden, dus check voor de zekerheid de officiële pagina."));
   if (upcoming.length) {
-    if (today || holiday) p.append(el("br"));
-    p.append(el("b", t("Coming up: ", "Binnenkort: ")), upcoming.slice(0, 4).join(" · ") + (upcoming.length > 4 ? t(" · and more", " · en meer") : "") + "."
-      + t(" Hours may be different on those days.", " Op die dagen kunnen de tijden anders zijn."));
+    if (parts.length) parts.push(el("br"));
+    var more = el("a", t("Plan ahead", "Vooruit plannen")); more.href = t("more", "meer");
+    parts.push(el("b", t("Coming up: ", "Binnenkort: ")), upcoming.slice(0, 2).join(" · ") + (upcoming.length > 2 ? t(" · and more", " · en meer") : "") + ". ", more);
   }
-  box.append(p, el("hr"));
+  setNote(id, "warn", "calendar", parts);
 }
 
-function keepFresh(draw) {
-  function render() { draw(); markAnswer(); }
-  window.rerender = render;
-  render();
-  setInterval(render, 30000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
-  var lastNarrow = window.innerWidth < 700;
-  window.addEventListener("resize", function () {
-    if ((window.innerWidth < 700) !== lastNarrow) { lastNarrow = !lastNarrow; render(); }
-  });
-}
-
-// favourites (only stored in the browser)
-var FAV_KEY = "istueopen-favourites";
-function favs() {
-  try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; }
-}
-function isFav(name) { return favs().indexOf(name) !== -1; }
-function toggleFav(name, btn) {
-  // remember where the clicked star was, so the page doesn't jump
-  var box = btn && btn.closest("[id]"), boxId = box ? box.id : null;
-  var before = btn ? btn.getBoundingClientRect().top : null;
-  var f = favs(), i = f.indexOf(name);
-  if (i === -1) f.push(name); else f.splice(i, 1);
-  try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch (e) {}
-  if (window.rerender) window.rerender();
-  var stars = [].slice.call(document.querySelectorAll("button[data-star]")).filter(function (s) { return s.getAttribute("data-star") === name && s.offsetParent; });
-  var same = stars.filter(function (s) { var c = s.closest("[id]"); return c && c.id === boxId; })[0];
-  var target = same || stars.filter(function (s) { var c = s.closest("[id]"); return !c || c.id !== "mine"; })[0] || stars[0];
-  if (!target) return;
-  // if the clicked star itself is gone (unpinned from your list), just leave the page where it is
-  if (before !== null && same) {
-    var html = document.documentElement, old = html.style.scrollBehavior;
-    html.style.scrollBehavior = "auto";
-    window.scrollBy(0, target.getBoundingClientRect().top - before);
-    html.style.scrollBehavior = old;
-  }
-  try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
-}
-function starButton(b) {
-  if (b.walkway) return document.createTextNode("");
-  var on = isFav(b.name), btn = el("button", on ? "⭐" : "☆");
-  btn.type = "button";
-  btn.title = on ? t("Remove from your list", "Verwijderen uit je lijst") : t("Pin to the top", "Bovenaan vastzetten");
-  btn.setAttribute("aria-label", btn.title + ": " + nameOf(b));
-  btn.setAttribute("aria-pressed", on ? "true" : "false");
-  btn.setAttribute("data-star", b.name);
-  btn.addEventListener("click", function () { toggleFav(b.name, btn); });
-  return btn;
-}
-
-// links like ?b=Flux
-function linkedName() {
-  var wanted;
-  try { wanted = new URLSearchParams(location.search).get("b"); } catch (e) { return null; }
-  if (!wanted) return null;
-  var all = [].concat(window.BUILDINGS || [], window.SERVICES || [], window.FOOD || []);
-  for (var i = 0; i < all.length; i++) if (all[i].name.toLowerCase() === wanted.toLowerCase()) return all[i].name;
-  return null;
-}
-function shareButton(b) {
-  var btn = el("button", t("Share", "Delen"));
-  btn.type = "button";
-  btn.addEventListener("click", function () {
-    var url = location.origin + location.pathname + "?b=" + encodeURIComponent(b.name);
-    var text = t("Is " + b.name + " open right now?", "Is " + nameOf(b) + " nu open?");
-    function done(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = t("Share", "Delen"); }, 2500); }
-    if (navigator.share) {
-      navigator.share({ title: text, text: text, url: url }).catch(function () {});
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(function () { done(t("Link copied", "Link gekopieerd")); },
-                                             function () { done(url); });
-    } else done(url);
-  });
-  return btn;
-}
 
 // where to go when a place closes
 function nextPlace(b, items, now) {
@@ -469,76 +688,22 @@ function nextText(b, items, now) {
   return "";
 }
 
-function renderMine(boxId, items, now, title) {
-  var box = document.getElementById(boxId);
-  box.replaceChildren();
-  var names = favs().slice(), linked = linkedName();
-  if (linked && names.indexOf(linked) === -1) names.unshift(linked);
-  var mine = names.map(function (n) { return items.filter(function (x) { return x.name === n; })[0]; }).filter(Boolean);
-  if (!mine.length) { box.hidden = true; return; }
-  box.hidden = false;
-  box.append(el("h2", title));
-  var ul = el("ul");
-  if (window.innerWidth < 700) {
-    // phones: same cards as the lists below, with share/save underneath
-    ul.className = "cards";
-    var withBuilding = mine.some(function (x) { return x.building; });
-    mine.forEach(function (b) {
-      var s = status(b, now), li = makeCard(b, s, withBuilding), main = li.firstChild;
-      var nt = nextText(b, items, now);
-      if (nt) { var ns = el("div", nt.replace(/^ → /, "→ ")); ns.className = "cnext"; main.append(ns); }
-      var actions = el("div"); actions.className = "actions";
-      actions.append(shareButton(b));
-      if (!isFav(b.name)) { var save = el("button", t("⭐ Save", "⭐ Bewaren")); save.type = "button";
-        save.addEventListener("click", function () { toggleFav(b.name, save); }); actions.append(save); }
-      main.append(actions);
-      if (!isFav(b.name)) li.removeChild(li.lastChild);
-      ul.append(li);
-    });
-    box.append(ul, el("hr"));
-    return;
-  }
-  mine.forEach(function (b) {
-    var s = status(b, now), li = el("li");
-    var label = el("b"); label.append(mapLink(b));
-    li.append(label);
-    if (isFav(b.name)) li.append(starButton(b));
-    var st = el("span"); st.className = statusClass(s);
-    if (s.open) st.append(el("b", s.text)); else st.append(s.text);
-    li.append(st);
-    var nt = nextText(b, items, now);
-    if (nt) { var ns = el("span", nt.replace(/^ → /, "→ ")); ns.className = "next"; li.append(ns); }
-    var actions = el("span"); actions.className = "actions";
-    actions.append(shareButton(b));
-    if (!isFav(b.name)) { var save = el("button", t("⭐ Save", "⭐ Bewaren")); save.type = "button";
-      save.addEventListener("click", function () { toggleFav(b.name, save); }); actions.append(save); }
-    li.append(actions);
-    ul.append(li);
-  });
-  box.append(ul, el("hr"));
-}
-
 // exam periods
 function daysBetween(a, b) { return Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 86400000); }
 function renderExam(id, now) {
-  var box = document.getElementById(id);
-  box.replaceChildren(); box.hidden = true;
   var periods = window.EXAM_PERIODS || [];
   for (var i = 0; i < periods.length; i++) {
     var p = periods[i], untilStart = daysBetween(now.date, p.start), untilEnd = daysBetween(now.date, p.end);
-    if (untilStart <= 0 && untilEnd >= 0) {
-      box.append(el("b", t("It's exam period", "Het is tentamenperiode")),
-        t(" (until " + prettyDate(p.end) + "). During exams Flux and Neuron are usually also open at weekends, 10:00–21:00. Keep an eye on TU/e's announcements.",
-          " (t/m " + prettyDate(p.end) + "). In tentamenperiodes zijn Flux en Neuron meestal ook in het weekend open, van 10:00 tot 21:00. Houd de aankondigingen van de TU/e in de gaten."));
-      box.hidden = false; return;
-    }
-    if (untilStart > 0 && untilStart <= 21) {
-      box.append(el("b", t("Exam period starts in " + untilStart + (untilStart === 1 ? " day" : " days"),
-                           "De tentamenperiode begint over " + untilStart + (untilStart === 1 ? " dag" : " dagen"))),
-        " (" + prettyDate(p.start) + " – " + prettyDate(p.end) + ").");
-      box.hidden = false; return;
-    }
+    if (untilStart <= 0 && untilEnd >= 0)
+      return setNote(id, "info", "info", [el("b", t("It's exam period", "Het is tentamenperiode")),
+        t(" (until " + prettyDate(p.end) + "). Flux and Neuron are usually also open at weekends, 10:00–21:00.",
+          " (t/m " + prettyDate(p.end) + "). Flux en Neuron zijn dan meestal ook in het weekend open, van 10:00 tot 21:00.")]);
+    if (untilStart > 0 && untilStart <= 21)
+      return setNote(id, "info", "info", [el("b", t("Exams start in " + untilStart + (untilStart === 1 ? " day" : " days"),
+                                                     "De tentamens beginnen over " + untilStart + (untilStart === 1 ? " dag" : " dagen"))),
+        " (" + prettyDate(p.start) + " – " + prettyDate(p.end) + ")."]);
   }
+  setNote(id, "", "", null);
 }
 
 // rain forecast from open-meteo, refreshed every 15 min
@@ -578,9 +743,7 @@ function drawWeather(box, hourly, now) {
     msg = rain !== -1 ? t("Rain expected around " + at(rain) + ", so try to cycle before then.", "Rond " + at(rain) + " wordt regen verwacht, dus fiets als het kan voor die tijd.")
                       : t("Dry on campus for the next 3 hours.", "De komende 3 uur blijft het droog op de campus.");
   }
-  box.replaceChildren();
   var a = el("a", "Open-Meteo.com"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener";
   var small = el("small"); small.append(" (" + t("weather data: ", "weerdata: "), a, ")");
-  box.append(msg, small);
-  box.hidden = false;
+  setNote(box.id, "info", "rain", [msg, small]);
 }
